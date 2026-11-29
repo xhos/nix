@@ -29,7 +29,12 @@
 
       serverConfig = {
         LegalNotice.Accepted = true;
-        BitTorrent.Session.DefaultSavePath = "/media/downloads";
+        BitTorrent.Session = {
+          DefaultSavePath = "/media/downloads";
+          # seed a week then drop torrent + files; library copies are hardlinks
+          GlobalMaxSeedingMinutes = 10080;
+          ShareLimitAction = "RemoveWithContent";
+        };
         # port comes from proton nat-pmp, not upnp
         Preferences.Connection.UPnP = false;
         Preferences.WebUI = {
@@ -45,6 +50,8 @@
 
     systemd.services.qbittorrent = {
       unitConfig.RequiresMountsFor = ["/media"];
+      # group-writable so arrs can hardlink (fs.protected_hardlinks)
+      serviceConfig.UMask = "0002";
       after = ["proton.service"];
       requires = ["proton.service"];
     };

@@ -33,6 +33,19 @@
       exit 1
     fi
   '';
+  # the only job that takes an exclusive lock besides restic-check; backups
+  # take shared locks, so they never block each other
+  maintenance = pkgs.writeShellScript "restic-maintenance" ''
+    set -euo pipefail
+    restic() { ${pkgs.restic}/bin/restic --retry-lock 1h "$@"; }
+    restic unlock
+    ${lib.concatStrings (lib.mapAttrsToList (name: svc: ''
+        echo "forgetting ${name}"
+        restic forget ${lib.concatStringsSep " " (svc.keep ++ map (p: "--path ${lib.escapeShellArg p}") svc.paths)}
+      '')
+      serviceBackups)}
+    restic prune
+  '';
   repoEnv = {
     RESTIC_REPOSITORY_FILE = config.sops.templates.restic-repo.path;
     RESTIC_PASSWORD_FILE = config.sops.secrets."passwords/restic".path;
@@ -99,9 +112,8 @@ in {
         environmentFile = config.sops.templates.restic-b2-env.path;
         initialize = true;
         createWrapper = true;
+        # exclusive holders are bounded by their timeouts, so this always outlasts them
         extraBackupArgs = ["--retry-lock 3h"];
-        # the repo is shared, so only forget this service's own snapshots
-        pruneOpts = svc.keep ++ map (p: "--path ${p}") svc.paths ++ ["--retry-lock 3h"];
       })
       serviceBackups;
 
@@ -117,11 +129,30 @@ in {
             Type = "oneshot";
             EnvironmentFile = config.sops.templates.restic-b2-env.path;
             CacheDirectory = "restic-check";
-            ExecStart = "${pkgs.restic}/bin/restic check --read-data-subset=5% --retry-lock 3h";
+            ExecStart = "${pkgs.restic}/bin/restic check --read-data-subset=5% --retry-lock 1h";
+            TimeoutStartSec = "2h";
             ExecStopPost = lib.mkIf config.homelab.tg-notify.enable "${notify "restic-check" "restic check <b>failed</b>"}";
           };
         };
       }
+      {
+        restic-maintenance = {
+          wants = ["network-online.target"];
+          after = ["network-online.target"];
+          description = "Forget expired restic snapshots and prune the repository";
+          environment = repoEnv;
+          serviceConfig = {
+            Type = "oneshot";
+            EnvironmentFile = config.sops.templates.restic-b2-env.path;
+            CacheDirectory = "restic-check";
+            ExecStart = "${maintenance}";
+            TimeoutStartSec = "2h";
+            ExecStopPost = lib.mkIf config.homelab.tg-notify.enable "${notify "restic-maintenance" "restic maintenance <b>failed</b>"}";
+          };
+        };
+      }
+      # a hung run must not hold the repo forever; sigterm makes restic drop its lock
+      (lib.mapAttrs' (name: _: lib.nameValuePair "restic-backups-${name}" {serviceConfig.TimeoutStartSec = "6h";}) serviceBackups)
       {
         restic-stale-check = {
           wants = ["network-online.target"];
@@ -154,6 +185,15 @@ in {
       timerConfig = {
         # no catch-up at boot, backups need a chance to run first
         OnCalendar = "12:00";
+      };
+    };
+
+    systemd.timers.restic-maintenance = {
+      wantedBy = ["timers.target"];
+      timerConfig = {
+        # after the nightly backups
+        OnCalendar = "04:00";
+        Persistent = true;
       };
     };
 
