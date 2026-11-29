@@ -21,6 +21,24 @@
       HA_URL=http://127.0.0.1:8123
       HA_TOKEN=${config.sops.placeholder."api/kodama/ha"}
     '';
+    "kodama-agent.env" = {
+      owner = "xhos";
+      mode = "0400";
+      content = ''
+        KODAMA_TOKEN=${config.sops.placeholder."api/kodama/token"}
+      '';
+    };
+  };
+
+  services.kodama.agent = {
+    enable = true;
+    url = "ws://127.0.0.1:7777/ws";
+    environmentFile = config.sops.templates."kodama-agent.env".path;
+    user = "xhos";
+    description = ''
+      Headless home server, and the machine kodama itself runs on: Home Assistant,
+      forgejo, the Minecraft server and its backups. No display.
+    '';
   };
 
   services.kodama = {

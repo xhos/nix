@@ -1097,11 +1097,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793375224,
-        "narHash": "sha256-UD1y0YM5woAIfGAKVgHpGItfiGSNAe31ZnKkiE9MetM=",
+        "lastModified": 1795881380,
+        "narHash": "sha256-rKB7UxAHbT/H4dpXWqE60soJ2KAE2ci5p8T6jx6u0jg=",
         "ref": "main",
-        "rev": "53a39e49d6751a742ff045fc5aecdb1d02e810b4",
-        "revCount": 43,
+        "rev": "fb039586fe502c3d07ecbffabee4dca70441f556",
+        "revCount": 50,
         "type": "git",
         "url": "ssh://git@enrai.ts.xhos.dev:2222/xhos/kodama"
       },

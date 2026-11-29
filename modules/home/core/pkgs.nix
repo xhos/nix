@@ -69,6 +69,7 @@
     nushell
     fish
     grc
+    tmux
 
     # Extras
     proton-pass-cli
