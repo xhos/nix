@@ -39,6 +39,8 @@ in {
         RandomizedDelaySec = "5m";
       };
       keep = ["--keep-hourly 24" "--keep-daily 7" "--keep-weekly 4" "--keep-monthly 6"];
+      # a normal run takes seconds; free the slot before the next hour
+      timeout = "45min";
     };
     services.restic.backups.minecraft = {
       backupPrepareCommand = ''

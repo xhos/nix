@@ -81,6 +81,11 @@ in {
             type = lib.types.listOf lib.types.str;
             default = ["--keep-daily 7" "--keep-weekly 4" "--keep-monthly 6"];
           };
+          # b2 requests occasionally hang forever, so this caps how many runs one hang eats
+          timeout = lib.mkOption {
+            type = lib.types.str;
+            default = "6h";
+          };
         };
       });
       default = {};
@@ -97,10 +102,11 @@ in {
 
     sops.templates = {
       restic-b2-env.content = ''
-        B2_ACCOUNT_ID=${config.sops.placeholder."api/backblaze/id"}
-        B2_ACCOUNT_KEY=${config.sops.placeholder."api/backblaze/key"}
+        AWS_ACCESS_KEY_ID=${config.sops.placeholder."api/backblaze/id"}
+        AWS_SECRET_ACCESS_KEY=${config.sops.placeholder."api/backblaze/key"}
       '';
-      restic-repo.content = "b2:${config.sops.placeholder."api/backblaze/name"}:";
+      # s3 api, not b2:, since blazer retries failed uploads forever
+      restic-repo.content = "s3:https://s3.ca-east-006.backblazeb2.com/${config.sops.placeholder."api/backblaze/name"}";
     };
 
     services.restic.backups =
@@ -152,7 +158,7 @@ in {
         };
       }
       # a hung run must not hold the repo forever; sigterm makes restic drop its lock
-      (lib.mapAttrs' (name: _: lib.nameValuePair "restic-backups-${name}" {serviceConfig.TimeoutStartSec = "6h";}) serviceBackups)
+      (lib.mapAttrs' (name: svc: lib.nameValuePair "restic-backups-${name}" {serviceConfig.TimeoutStartSec = svc.timeout;}) serviceBackups)
       {
         restic-stale-check = {
           wants = ["network-online.target"];
