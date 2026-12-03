@@ -51,10 +51,7 @@
     userSettings = {
       base_keymap = "VSCode";
       vim_mode = false;
-      theme =
-        if config.wm == "hyprland"
-        then "Catppuccin Mocha (Blur)"
-        else "Catppuccin Mocha (Blur) [Heavy]";
+      theme = "Min Dark (Blurred)";
       icon_theme = "Material Icon Theme";
 
       ui_font_size = 16.0;
@@ -85,6 +82,7 @@
       };
 
       git_panel = {
+        dock = "left";
         sort_by_path = false;
         collapse_untracked_diff = false;
         status_style = "label_color";
