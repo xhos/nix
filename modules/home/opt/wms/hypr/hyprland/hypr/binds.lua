@@ -17,8 +17,7 @@ local function app(cmd)
   return hl.dsp.exec_cmd("uwsm-app -- " .. cmd)
 end
 
--- vyverne kept dwindle, everyone else moved to scrolling
-local dwindle = nix.hostname == "vyverne"
+local dwindle = nix.dwindle
 
 --------------------------------------------------------------------------
 -- compositor

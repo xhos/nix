@@ -15,6 +15,8 @@
   nixVals = {
     hostname = osConfig.networking.hostName;
     has_host_config = hasHostConfig;
+    # these hosts use dwindle, everyone else uses scrolling
+    dwindle = builtins.elem osConfig.networking.hostName ["vyverne" "zireael"];
 
     rounding = config.hyprland.rounding;
     blur = {inherit (config.hyprland.blur) size passes;};

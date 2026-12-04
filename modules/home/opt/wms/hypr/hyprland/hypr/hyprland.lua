@@ -24,7 +24,7 @@ hl.config({
     gaps_in     = 5,
     gaps_out    = 10,
     border_size = 1,
-    layout      = nix.hostname == "vyverne" and "dwindle" or "scrolling",
+    layout      = nix.dwindle and "dwindle" or "scrolling",
 
     col         = {
       active_border   = "rgba(262626aa)",
@@ -84,7 +84,7 @@ hl.config({
   },
 
   -- 300 (the default) throttles the wheel tape binds to ~3/sec
-  binds      = { scroll_event_delay = nix.hostname == "vyverne" and 300 or 150 },
+  binds      = { scroll_event_delay = nix.dwindle and 300 or 150 },
 
   ecosystem  = { no_update_news = true },
   cursor     = { no_hardware_cursors = true },
@@ -129,7 +129,7 @@ hl.config({
 
 hl.gesture({ fingers = 3, direction = "vertical", action = "workspace" })
 
-if nix.hostname ~= "vyverne" then
+if not nix.dwindle then
   hl.gesture({ fingers = 3, direction = "horizontal", action = "scroll_move" })
 end
 

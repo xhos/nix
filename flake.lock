@@ -2268,11 +2268,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796139519,
-        "narHash": "sha256-eEYiCzkcXIFj8f3b8giYD23Gz73ZyFFzNASl7z/EpQ8=",
+        "lastModified": 1796344587,
+        "narHash": "sha256-TU/pYyVS6jVW/57keuzNAug/ftNShnKXI3hElXVp62Y=",
         "owner": "xhos",
         "repo": "yawn",
-        "rev": "3a126cd63b92d0607e53d87aacd7f74f041181f3",
+        "rev": "f4630e1e9d98cfc4aaeacf98bbf3970b8fbad14d",
         "type": "github"
       },
       "original": {
