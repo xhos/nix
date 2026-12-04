@@ -1659,11 +1659,11 @@
         "nvf": "nvf"
       },
       "locked": {
-        "lastModified": 1792987942,
-        "narHash": "sha256-G+9rP5Z9IGr2MvBJAODJlgHBgepdOfVLu1GDtyRBrnw=",
+        "lastModified": 1796266988,
+        "narHash": "sha256-G7KuqztxI6VllgyUXMEJhoXBcbOm7W0dAX8I6Sd+Iew=",
         "owner": "xhos",
         "repo": "nxv",
-        "rev": "18d631049137d38ce87805673cd0e939a60bb34a",
+        "rev": "b7c991811e7148720cb71a7bf8cb2f0f6d5cd83f",
         "type": "github"
       },
       "original": {
