@@ -48,16 +48,6 @@ list_repos() {
   done
 }
 
-# the hand-made push mirrors would fight this script
-drop_push_mirrors() {
-  fj "repos/$OWNER/$name/push_mirrors" \
-    | jq -r '.[] | select(.remote_address | test("github\\.com")) | .remote_name' \
-    | while read -r m; do
-      fj "repos/$OWNER/$name/push_mirrors/$m" -X DELETE >/dev/null
-      echo "$name: removed forgejo push mirror $m"
-    done
-}
-
 ensure_github() {
   local status private=$repo_private desc=$repo_desc
   status=$(curl -sS -o /dev/null -w '%{http_code}' -H @"$hdr/gh" "https://api.github.com/repos/$OWNER/$name")
@@ -86,9 +76,12 @@ push_plain() {
   patch_github "$(jq -nc --arg b "$default_branch" '{default_branch: $b}')"
 }
 
-readme='Encrypted mirror. Each file in bundles/ is an age-encrypted incremental git
-bundle, and refs.age holds the branch and tag tips. Restore with mirror-restore
-from https://github.com/xhos/nix.'
+readme='Encrypted mirror. Each bundles/NNNNNN.age is an age-encrypted incremental git
+bundle (split into .age.000, .age.001, ... when large), and refs.age holds the
+branch and tag tips. Restore with mirror-restore from https://github.com/xhos/nix.'
+
+# github refuses files over 100M and nags over 50M
+chunk_size=45M
 
 push_encrypted() {
   local work=$STATE_DIRECTORY/enc/$name.git tmp
@@ -137,14 +130,24 @@ push_encrypted() {
   local n=0 base_tree tree
   if $has_bundles; then
     wgit read-tree "$parent"
-    n=$(wgit ls-tree --name-only "$parent" bundles/ | wc -l)
+    n=$(wgit ls-tree --name-only "$parent" bundles/ | sed -n 's|^bundles/\([0-9]*\)\..*|\1|p' | sort -n | tail -n1)
+    n=$((10#${n:-0}))
   else
     wgit read-tree --empty
   fi
   wgit update-index --add --cacheinfo "100644,$(wgit hash-object -w --stdin <<<"$readme"),README.md"
   base_tree=$(wgit write-tree)
   if $bundle; then
-    wgit update-index --add --cacheinfo "100644,$(wgit hash-object -w "$tmp/bundle.age"),bundles/$(printf '%06d' $((n + 1))).age"
+    local id chunk
+    id=bundles/$(printf '%06d' $((n + 1))).age
+    split -b "$chunk_size" -d -a 3 "$tmp/bundle.age" "$tmp/chunk."
+    if [[ -e $tmp/chunk.001 ]]; then
+      for chunk in "$tmp"/chunk.*; do
+        wgit update-index --add --cacheinfo "100644,$(wgit hash-object -w "$chunk"),$id.${chunk##*.}"
+      done
+    else
+      wgit update-index --add --cacheinfo "100644,$(wgit hash-object -w "$tmp/bundle.age"),$id"
+    fi
   fi
   wgit update-index --add --cacheinfo "100644,$(wgit hash-object -w "$tmp/refs.age"),refs.age"
   tree=$(wgit write-tree)
@@ -205,7 +208,6 @@ sync_repo() {
   src=$STATE_DIRECTORY/src/$name.git
   created=false
 
-  drop_push_mirrors
   ensure_github
 
   [[ -d $src ]] || git init -q --bare "$src"

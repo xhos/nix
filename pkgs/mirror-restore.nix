@@ -2,7 +2,7 @@
 # rebuilds a repo from an encrypted mirror written by forgejo-mirror
 pkgs.writeShellApplication {
   name = "mirror-restore";
-  runtimeInputs = with pkgs; [git age coreutils gawk];
+  runtimeInputs = with pkgs; [git age coreutils gawk findutils];
   text = ''
     die() { echo "mirror-restore: $1" >&2; exit "''${2:-1}"; }
     [[ $# -eq 3 ]] || die "usage: mirror-restore <mirror-url> <age-identity> <dest.git>"
@@ -17,8 +17,10 @@ pkgs.writeShellApplication {
 
     git init -q --bare "$dest"
     i=0
-    for f in "$tmp"/mirror/bundles/*.age; do
-      age -d -i "$identity" -o "$tmp/bundle" "$f"
+    # large bundles are split into NNNNNN.age.000, .001, ...
+    mapfile -t ids < <(find "$tmp/mirror/bundles" -type f -printf '%f\n' | cut -d. -f1 | sort -u)
+    for id in "''${ids[@]}"; do
+      cat "$tmp/mirror/bundles/$id".age* | age -d -i "$identity" -o "$tmp/bundle"
       # each bundle builds on the previous ones; keep them all referenced until the end
       git -C "$dest" -c gc.auto=0 fetch -q "$tmp/bundle" "+refs/*:refs/restore/$i/*"
       i=$((i + 1))

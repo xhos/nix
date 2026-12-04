@@ -32,7 +32,7 @@ in {
     sops.secrets = {
       # fine-grained, all repositories: administration + contents read/write
       "forgejo-mirror/github-token" = {};
-      # forgejo scopes: repository read/write, user read
+      # forgejo scopes: repository read, user read
       "forgejo-mirror/forgejo-token" = {};
       # only the public half is needed here; the installer restores with it
       "forgejo-mirror/age-key" = {};
