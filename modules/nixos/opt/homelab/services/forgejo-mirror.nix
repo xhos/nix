@@ -38,7 +38,21 @@ in {
       "forgejo-mirror/age-key" = {};
     };
 
-    persist.dirs = ["/var/lib/private/forgejo-mirror"];
+    # static user keeps the state out of /var/lib/private, see features/binary-cache.nix
+    users.users.forgejo-mirror = {
+      isSystemUser = true;
+      group = "forgejo-mirror";
+    };
+    users.groups.forgejo-mirror = {};
+
+    persist.dirs = [
+      {
+        directory = "/var/lib/forgejo-mirror";
+        user = "forgejo-mirror";
+        group = "forgejo-mirror";
+        mode = "0700";
+      }
+    ];
 
     systemd.services.forgejo-mirror = {
       description = "mirror forgejo repos to github";
@@ -52,7 +66,8 @@ in {
       };
       serviceConfig = {
         Type = "oneshot";
-        DynamicUser = true;
+        User = "forgejo-mirror";
+        Group = "forgejo-mirror";
         StateDirectory = "forgejo-mirror";
         RuntimeDirectory = "forgejo-mirror";
         LoadCredential = [
