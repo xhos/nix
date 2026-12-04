@@ -1,0 +1,403 @@
+@import url("./theme-forgejo-dark.css");
+
+/* palette from xhos.dev: bg #111411, fg #d8dccd, grass #7fa462, firefly #f0e98c */
+:root {
+  --steel-900: #0c0e0c;
+  --steel-850: #0f110f;
+  --steel-800: #111411;
+  --steel-750: #161a16;
+  --steel-700: #1b201b;
+  --steel-650: #222822;
+  --steel-600: #2a312a;
+  --steel-550: #353d34;
+  --steel-500: #434c42;
+  --steel-450: #535d51;
+  --steel-400: #656f62;
+  --steel-350: #788273;
+  --steel-300: #8c9585;
+  --steel-250: #a1a998;
+  --steel-200: #b5bcab;
+  --steel-150: #c8cdbc;
+  --steel-100: #d8dccd;
+
+  --color-primary: #7fa462;
+  --color-primary-contrast: #111411;
+  --color-primary-dark-1: #8fb174;
+  --color-primary-dark-2: #9fbd87;
+  --color-primary-dark-3: #afc99a;
+  --color-primary-dark-4: #afc99a;
+  --color-primary-dark-5: #c0d4ad;
+  --color-primary-dark-6: #c0d4ad;
+  --color-primary-dark-7: #d4e2c7;
+  --color-primary-light-1: #739856;
+  --color-primary-light-2: #678a4c;
+  --color-primary-light-3: #5a7a42;
+  --color-primary-light-4: #4d6939;
+  --color-primary-light-5: #4d6939;
+  --color-primary-light-6: #405830;
+  --color-primary-light-7: #344727;
+  --color-primary-alpha-10: #7fa46219;
+  --color-primary-alpha-20: #7fa46233;
+  --color-primary-alpha-30: #7fa4624b;
+  --color-primary-alpha-40: #7fa46266;
+  --color-primary-alpha-50: #7fa46280;
+  --color-primary-alpha-60: #7fa46299;
+  --color-primary-alpha-70: #7fa462b3;
+  --color-primary-alpha-80: #7fa462cc;
+  --color-primary-alpha-90: #7fa462e1;
+
+  --color-secondary-alpha-10: #22282219;
+  --color-secondary-alpha-20: #22282233;
+  --color-secondary-alpha-30: #2228224b;
+  --color-secondary-alpha-40: #22282266;
+  --color-secondary-alpha-50: #22282280;
+  --color-secondary-alpha-60: #22282299;
+  --color-secondary-alpha-70: #222822b3;
+  --color-secondary-alpha-80: #222822cc;
+  --color-secondary-alpha-90: #222822e1;
+
+  /* flat surfaces: one background, structure comes from borders */
+  --color-body: var(--steel-800);
+  --color-nav-bg: var(--steel-800);
+  --color-secondary-nav-bg: var(--steel-800);
+  --color-header-wrapper: var(--steel-800);
+  --color-header-wrapper-transparent: #11141100;
+  --color-footer: var(--steel-800);
+  --color-box-header: var(--steel-750);
+  --color-box-body: var(--steel-800);
+  --color-box-body-highlight: var(--steel-750);
+  --color-menu: var(--steel-750);
+  --color-card: var(--steel-750);
+  --fancy-card-bg: var(--steel-750);
+  --fancy-card-border: var(--steel-650);
+  --color-hover: var(--steel-700);
+  --color-active: var(--steel-650);
+  --color-button: var(--steel-700);
+  --color-input-background: var(--steel-750);
+  --color-input-toggle-background: var(--steel-650);
+  --color-input-border: var(--steel-600);
+  --color-input-border-hover: var(--steel-500);
+  --color-code-bg: var(--steel-750);
+  --color-markup-code-block: var(--steel-750);
+  --color-markup-code-inline: var(--steel-700);
+  --color-label-bg: var(--steel-650);
+  --color-label-hover-bg: var(--steel-600);
+  --color-nav-hover-bg: var(--steel-700);
+  --color-light-border: #d8dccd14;
+  --color-shadow: #00000040;
+
+  --color-text: var(--steel-100);
+  --color-text-light: var(--steel-200);
+  --color-text-light-1: var(--steel-200);
+  --color-text-light-2: var(--steel-250);
+  --color-text-light-3: var(--steel-300);
+
+  /* status colours */
+  --color-green-badge: #7fa462;
+  --color-green-badge-bg: #7fa4621c;
+  --color-green-badge-hover-bg: #7fa46230;
+  --color-yellow-badge: #f0e98c;
+  --color-yellow-badge-bg: #f0e98c14;
+  --color-yellow-badge-hover-bg: #f0e98c26;
+  --color-orange-badge: #d99a5b;
+  --color-orange-badge-bg: #d99a5b1c;
+  --color-orange-badge-hover-bg: #d99a5b30;
+  --color-red-badge: #d46a5f;
+  --color-red-badge-bg: #d46a5f1c;
+  --color-red-badge-hover-bg: #d46a5f30;
+  --color-success-border: #3a4c2f;
+  --color-success-bg: #1a2117;
+  --color-success-text: #b5cfa0;
+  --color-warning-border: #57532c;
+  --color-warning-bg: #1f1e15;
+  --color-warning-text: #f0e98c;
+  --color-error-border: #5c302b;
+  --color-error-bg: #261917;
+  --color-error-bg-active: #331e1b;
+  --color-error-bg-hover: #331e1b;
+  --color-error-text: #eeb0a8;
+  --color-info-border: #2f4546;
+  --color-info-bg: #151c1c;
+
+  --border-radius: 6px;
+  --border-radius-medium: 8px;
+  --fonts-proportional: "Inter", "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fonts-monospace: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace, var(--fonts-emoji);
+}
+
+/* the browser window is transparent, never let the page be */
+html, body {
+  background: var(--color-body) !important;
+  color-scheme: dark;
+}
+
+#navbar {
+  border-bottom: 1px solid var(--color-secondary);
+}
+
+/* hidden: unused single-user surface */
+#navbar a.item[href="/explore/repos"],
+a.item[href$="/milestones"],
+a.item[href$="/-/projects"],
+.dashboard-navbar .org-visibility,
+a.item[href="/org/create"] {
+  display: none !important;
+}
+#navbar a.item[href^="https://forgejo.org/docs"],
+.page-footer .left-links {
+  display: none !important;
+}
+
+/* ---------- general polish ---------- */
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, .flex-item-title {
+  letter-spacing: -0.01em;
+}
+.ui.button {
+  font-weight: var(--font-weight-medium);
+}
+.ui.label {
+  border-radius: var(--border-radius);
+}
+.repo-topic.ui.label {
+  background: var(--color-primary-alpha-10);
+  color: var(--color-primary-dark-2);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  padding: 4px 10px;
+}
+.repo-topic.ui.label:hover {
+  background: var(--color-primary-alpha-20);
+}
+
+/* ---------- repo header + tabs ---------- */
+
+.secondary-nav {
+  border-bottom: 1px solid var(--color-secondary);
+}
+.secondary-nav .ui.tabs.divider {
+  display: none;
+}
+.repo-header .flex-item-title {
+  font-size: 18px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.repo-header .flex-item-main {
+  flex: 0 1 auto;
+}
+/* owner is always me, keep it quiet */
+.repo-header .flex-item-title {
+  color: var(--color-text-light-3);
+}
+.repo-header .flex-item-title > a:first-child {
+  font-weight: var(--font-weight-normal);
+}
+.repo-header .flex-item-title > a:first-child:not(:hover) {
+  color: var(--color-text-light-3) !important;
+}
+.repo-header .flex-item-leading {
+  color: var(--color-text-light-3);
+}
+/* rss / watch: quiet until the header is hovered */
+.repo-buttons {
+  opacity: 0.45;
+  transition: opacity 0.15s;
+}
+.repo-header:hover .repo-buttons,
+.repo-buttons:focus-within {
+  opacity: 1;
+}
+.overflow-menu-items .item {
+  color: var(--color-text-light-2) !important;
+  border: 0 !important;
+  position: relative;
+}
+.overflow-menu-items .item:hover {
+  color: var(--color-text) !important;
+  background: transparent !important;
+}
+.overflow-menu-items .item:hover::before {
+  content: "";
+  display: block !important;
+  position: absolute;
+  inset: 6px 2px 8px;
+  border-radius: var(--border-radius);
+  background: var(--color-hover);
+  z-index: -1;
+}
+.overflow-menu-items .item.active {
+  color: var(--color-text) !important;
+  font-weight: var(--font-weight-medium);
+}
+.overflow-menu-items .item.active::after {
+  display: none !important;
+}
+.overflow-menu-items .item.active {
+  box-shadow: inset 0 -2px 0 var(--color-primary) !important;
+}
+
+/* ---------- repo home: github-style sidebar ---------- */
+
+@media (min-width: 1024px) {
+  .repository.file.list > .ui.container:has(> .repository-summary) {
+    display: flow-root;
+    --sidebar: 280px;
+  }
+  .repository.file.list > .ui.container:has(> .repository-summary) > :is(.repo-description, #repo-topics, .repository-summary) {
+    float: right;
+    clear: right;
+    width: var(--sidebar);
+  }
+  .repository.file.list > .ui.container:has(> .repository-summary) > :not(.repo-description, #repo-topics, .repository-summary, #flash-message, script) {
+    width: calc(100% - var(--sidebar) - 32px) !important;
+    margin-right: 0 !important;
+  }
+}
+
+.repo-description {
+  display: block !important;
+  margin-top: 4px;
+}
+.repo-description::before {
+  content: "About";
+  display: block;
+  font-weight: var(--font-weight-semibold);
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+#repo-desc {
+  font-size: 14px !important;
+  color: var(--color-text-light-1);
+  line-height: 1.5;
+}
+#repo-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 !important;
+}
+#repo-topics .repo-topic {
+  margin: 0;
+}
+
+.repository-summary {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-top: 1px solid var(--color-secondary) !important;
+  border-radius: 0 !important;
+  padding-top: 12px;
+}
+.repository-summary .repository-menu {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start !important;
+  gap: 2px;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+.repository-summary .repository-menu .item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 !important;
+  color: var(--color-text-light-2) !important;
+  font-size: 13px;
+}
+.repository-summary .repository-menu .item:hover {
+  color: var(--color-primary) !important;
+}
+.repository-summary .repository-menu .item b {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+#language-stats {
+  margin-top: 12px;
+  border: 0 !important;
+}
+#language-stats stats-bar {
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  filter: saturate(0.45) brightness(0.9);
+}
+
+/* ---------- file table ---------- */
+
+#repo-files-table {
+  border: 1px solid var(--color-secondary) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+.code-search + #repo-files-table {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}
+#repo-files-table thead th {
+  font-weight: var(--font-weight-normal);
+  padding-block: 10px !important;
+}
+@media (min-width: 768px) {
+  #repo-files-table thead th {
+    background: var(--color-box-header) !important;
+  }
+  #repo-files-table tbody td {
+    border-top: 1px solid var(--color-secondary) !important;
+  }
+}
+#repo-files-table tbody tr {
+  transition: background 0.1s;
+}
+#repo-files-table tbody tr:hover {
+  background: var(--color-hover) !important;
+}
+#repo-files-table td.name a {
+  color: var(--color-text) !important;
+}
+#repo-files-table td.name a:hover {
+  color: var(--color-primary) !important;
+}
+#repo-files-table td.message a,
+#repo-files-table td.age {
+  color: var(--color-text-light-3) !important;
+  transition: color 0.1s;
+}
+#repo-files-table tbody tr:hover td.message a,
+#repo-files-table tbody tr:hover td.age {
+  color: var(--color-text-light-1) !important;
+}
+
+/* ---------- readme ---------- */
+
+#readme {
+  margin-top: 16px;
+}
+#readme > .file-header {
+  background: var(--color-body) !important;
+  border-color: var(--color-secondary) !important;
+  border-radius: 8px 8px 0 0 !important;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+#readme > .segment {
+  border-color: var(--color-secondary) !important;
+  border-radius: 0 0 8px 8px !important;
+}
+#readme .file-actions {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+#readme:hover .file-actions,
+#readme .file-actions:focus-within {
+  opacity: 1;
+}
+.markup h1, .markup h2 {
+  border-bottom-color: var(--color-secondary) !important;
+}

@@ -8,12 +8,11 @@
   stateDir = config.services.forgejo.stateDir;
   customDir = config.services.forgejo.customDir;
 
-  catppuccin = pkgs.fetchzip {
-    url = "https://github.com/catppuccin/gitea/releases/download/v1.0.2/catppuccin-gitea.tar.gz";
-    hash = "sha256-rZHLORwLUfIFcB6K9yhrzr+UwdPNQVSadsw6rg8Q7gs=";
-    stripRoot = false;
-  };
-  accents = ["rosewater" "flamingo" "pink" "mauve" "red" "maroon" "peach" "yellow" "green" "teal" "sky" "sapphire" "blue" "lavender"];
+  css = pkgs.linkFarm "forgejo-css" {"theme-xhos.css" = ./forgejo/theme-xhos.css;};
+  # loads forgejo/xhos.js, which adds the github mirror links
+  footer = pkgs.writeText "footer.tmpl" ''
+    <script src="{{AppSubUrl}}/assets/xhos.js" defer></script>
+  '';
 in {
   options.homelab.forgejo.enable = lib.mkEnableOption "forgejo git forge";
 
@@ -60,7 +59,23 @@ in {
         service = {
           DISABLE_REGISTRATION = true;
           DEFAULT_KEEP_EMAIL_PRIVATE = true;
+          DEFAULT_ALLOW_CREATE_ORGANIZATION = false;
+          SHOW_MILESTONES_DASHBOARD_PAGE = false;
+          ENABLE_TIMETRACKING = false;
         };
+        # single-user instance, drop the multi-user surface
+        "service.explore" = {
+          DISABLE_USERS_PAGE = true;
+          DISABLE_ORGANIZATIONS_PAGE = true;
+          DISABLE_CODE_PAGE = true;
+        };
+        admin.DISABLE_REGULAR_ORG_CREATION = true;
+        repository = {
+          DISABLED_REPO_UNITS = "repo.wiki,repo.ext_wiki,repo.projects";
+          DISABLE_STARS = true;
+          DISABLE_FORKS = true;
+        };
+        openid.ENABLE_OPENID_SIGNIN = false;
         # memory sessions log you out on every rebuild
         session.PROVIDER = "db";
         # runners live on magi, `uses: actions/checkout@v4` resolves against github
@@ -70,7 +85,10 @@ in {
         };
 
         # public instance: no version leak, no third-party avatar requests
-        other.SHOW_FOOTER_VERSION = false;
+        other = {
+          SHOW_FOOTER_VERSION = false;
+          SHOW_FOOTER_POWERED_BY = false;
+        };
         api.ENABLE_SWAGGER = false;
         picture = {
           DISABLE_GRAVATAR = true;
@@ -80,17 +98,25 @@ in {
         "cron.git_gc_repos".ENABLED = true;
 
         ui = {
-          DEFAULT_THEME = "catppuccin-mocha-mauve";
-          THEMES = lib.concatStringsSep "," (["forgejo-auto" "forgejo-light" "forgejo-dark"] ++ map (a: "catppuccin-mocha-${a}") accents);
+          DEFAULT_THEME = "xhos";
+          THEMES = "xhos,forgejo-auto,forgejo-light,forgejo-dark";
         };
       };
     };
 
-    # crawlers walking every commit are expensive, discovery happens on github
+    # templates are only read at startup
+    systemd.services.forgejo.restartTriggers = [footer];
+
     systemd.tmpfiles.rules = [
       "d '${customDir}/public' 0750 forgejo forgejo - -"
       "d '${customDir}/public/assets' 0750 forgejo forgejo - -"
-      "L+ '${customDir}/public/assets/css' - - - - ${catppuccin}"
+      "L+ '${customDir}/public/assets/css' - - - - ${css}"
+      "L+ '${customDir}/public/assets/img' - - - - ${./forgejo/img}"
+      "L+ '${customDir}/public/assets/xhos.js' - - - - ${./forgejo/xhos.js}"
+      "d '${customDir}/templates' 0750 forgejo forgejo - -"
+      "d '${customDir}/templates/custom' 0750 forgejo forgejo - -"
+      "L+ '${customDir}/templates/custom/footer.tmpl' - - - - ${footer}"
+      # crawlers walking every commit are expensive, discovery happens on github
       "L+ '${customDir}/public/robots.txt' - - - - ${pkgs.writeText "robots.txt" ''
         User-agent: *
         Disallow: /
