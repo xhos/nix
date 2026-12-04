@@ -177,9 +177,6 @@
         url = "ws://enrai.ts.xhos.dev:7777/ws";
         environmentFile = config.sops.templates."kodama-agent.env".path;
         user = "xhos";
-        description = ''
-          Desk PC. The Schiit sink is the headphones; HDMI is the speakers.
-        '';
       };
     };
 
