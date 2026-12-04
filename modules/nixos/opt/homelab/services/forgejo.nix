@@ -34,7 +34,7 @@ in {
       exclude = ["${stateDir}/log" "${stateDir}/data/repo-archive"];
     };
 
-    # github push mirrors are per repo, set up in repo settings -> mirror
+    # github mirrors: forgejo-mirror.nix, picked by repo topic
     services.forgejo = {
       enable = true;
       database.type = "postgres";

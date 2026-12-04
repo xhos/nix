@@ -154,7 +154,10 @@
           clients = ["kodama" "nagomi"];
         };
         dawarich.enable = true;
-        forgejo.enable = true;
+        forgejo = {
+          enable = true;
+          mirror.enable = true;
+        };
         glance.enable = true;
         immich.enable = true;
         nagomi.enable = true;

@@ -5,6 +5,9 @@
   workdir = "/tmp/nix";
   secretsDir = "/tmp/nix-secrets";
   keysDir = "/run/installer-keys";
+  forgejoSsh = "ssh://git@enrai.ts.xhos.dev:2222/xhos/";
+  restoredDir = "/tmp/private-inputs";
+  mirror-restore = import ./mirror-restore.nix {inherit pkgs;};
 in
   pkgs.writeShellApplication {
     name = "installer";
@@ -16,6 +19,7 @@ in
       sops
       util-linux
       disko
+      mirror-restore
     ];
 
     text = ''
@@ -51,8 +55,9 @@ in
       EOF
         chmod 600 ~/.ssh/config
 
-        # private flake inputs live on tailnet-only forgejo, this machine isn't on the tailnet yet
-        git config --global url."ssh://git@github.com/xhos/".insteadOf "ssh://git@enrai.ts.xhos.dev:2222/xhos/"
+        # private flake inputs live on tailnet-only forgejo, this machine isn't on the tailnet yet.
+        # plain mirrors are fetched from github directly, encrypted ones by restore_private_inputs
+        git config --global url."ssh://git@github.com/xhos/".insteadOf "${forgejoSsh}"
 
         log "keys ready"
       }
@@ -73,6 +78,34 @@ in
         fi
       }
 
+      # encrypted github mirrors are rebuilt locally; the longer insteadOf beats the github one
+      restore_private_inputs() {
+        local urls url name rc key="${keysDir}/mirror-age"
+        urls=$(jq -r '[.nodes[].original.url // empty | select(startswith("${forgejoSsh}"))] | unique[]' "${workdir}/flake.lock")
+        [[ -n $urls ]] || return 0
+
+        SOPS_AGE_KEY_FILE="${keysDir}/sops" \
+          sops -d --extract '["forgejo-mirror"]["age-key"]' \
+          "${secretsDir}/secrets.yaml" > "$key"
+        mkdir -p "${restoredDir}"
+
+        for url in $urls; do
+          name=''${url#"${forgejoSsh}"}
+          rm -rf "${restoredDir}/$name.git"
+          rc=0
+          mirror-restore "git@github.com:xhos/$name.git" "$key" "${restoredDir}/$name.git" || rc=$?
+          case $rc in
+            0)
+              git config --global url."file://${restoredDir}/$name.git".insteadOf "$url"
+              log "restored $name from its encrypted mirror"
+              ;;
+            2) ;;
+            *) die "could not restore $name" ;;
+          esac
+        done
+        rm -f "$key"
+      }
+
       pick_host() {
         nix flake show "${workdir}" --json 2>/dev/null \
           | jq -r '.nixosConfigurations | keys[]' \
@@ -89,6 +122,7 @@ in
 
       setup_keys
       clone_repo
+      restore_private_inputs
 
       host=$(pick_host)
       [[ -n "$host" ]] || die "no host selected"

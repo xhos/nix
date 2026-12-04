@@ -107,8 +107,8 @@
       ...
     }: {
       stylix.image = pkgs.fetchurl {
-        url = "https://i.imgur.com/w65iDl5.jpeg";
-        sha256 = "sha256-WvuZoZ6OBGa1R+zZAl6/YQAazpe8k2quJSWamTZl2Tc=";
+        url = "http://pics.xhos.dev/u/kBDtkW.png";
+        sha256 = "sha256-s0XJG9++Cm1+HCV+NczNPSiCfjrD/kDR2DuJPLrs/YY=";
       };
 
       stylix.base16Scheme = "${pkgs.base16-schemes}/share/themes/tokyo-night-terminal-dark.yaml";
