@@ -50,6 +50,7 @@
       boot.kernelParams = [
         "hid_apple.fnmode=2" # fix fn keys on infi75
         "acpi_enforce_resources=lax" # MSI reserves the SuperIO range in ACPI, nct6775 won't bind without this
+        "zfs.zfs_arc_max=8589934592" # 8 GB; uncapped the ARC took 13+ GB and pushed the desktop and local LLMs into swap
       ];
       boot.binfmt.emulatedSystems = ["aarch64-linux"]; # to build the OCI arm image
 
