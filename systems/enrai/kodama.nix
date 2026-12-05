@@ -4,11 +4,12 @@
     "api/kodama/ha" = {};
     "api/kodama/telegram" = {};
     "api/kodama/telegram-user-id" = {};
+    "api/kodama/anthropic" = {};
   };
   sops.templates = {
     "kodama.env".content = ''
       KODAMA_TOKEN=${config.sops.placeholder."api/kodama/token"}
-      CLIPROXY_KEY=${config.sops.placeholder."api/cliproxy/kodama"}
+      ANTHROPIC_API_KEY=${config.sops.placeholder."api/kodama/anthropic"}
       HA_TOKEN=${config.sops.placeholder."api/kodama/ha"}
     '';
     "kodama-telegram.env".content = ''
