@@ -84,6 +84,12 @@
       # eiad's own `build` devshell script compiles into .build/
       home.sessionPath = ["${config.home.homeDirectory}/work/eiad/.build"];
 
+      home.packages = [pkgs.oracle-instantclient];
+      home.sessionVariables = {
+        LD_LIBRARY_PATH = "${pkgs.oracle-instantclient.lib}/lib";
+        TNS_ADMIN = "/mnt/c/eiad/tns";
+      };
+
       shell = "zsh";
       prompt = "starship";
     };
