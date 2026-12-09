@@ -4,9 +4,6 @@
 
     home.packages = [pkgs.inter];
 
-    # qt5ct/kvantum override vicinae's own font setting
-    systemd.user.services.vicinae.Service.UnsetEnvironment = ["QT_QPA_PLATFORMTHEME" "QT_STYLE_OVERRIDE"];
-
     programs.vicinae = {
       enable = true;
       package = pkgs.vicinae.overrideAttrs (old: {
@@ -18,6 +15,17 @@
             substituteInPlace src/server/src/server.cpp \
               --replace-fail '  font.setWeight(UI_FONT_WEIGHT);' \
                              '  font.setWeight(UI_FONT_WEIGHT); font.setCapitalization(QFont::AllLowercase);'
+            # qt5ct/kvantum override vicinae's own font, so hide them from vicinae's qt init
+            # but put them back for the apps it launches
+            substituteInPlace src/server/src/server.cpp \
+              --replace-fail '  QGuiApplication const qapp(argc, argv);' \
+                             '  const auto savedQpaTheme = qgetenv("QT_QPA_PLATFORMTHEME");
+              const auto savedStyle = qgetenv("QT_STYLE_OVERRIDE");
+              qunsetenv("QT_QPA_PLATFORMTHEME");
+              qunsetenv("QT_STYLE_OVERRIDE");
+              QGuiApplication const qapp(argc, argv);
+              if (!savedQpaTheme.isNull()) qputenv("QT_QPA_PLATFORMTHEME", savedQpaTheme);
+              if (!savedStyle.isNull()) qputenv("QT_STYLE_OVERRIDE", savedStyle);'
             substituteInPlace src/server/src/ui/qml/list/SectionHeader.qml \
               --replace-fail 'font.weight: Font.DemiBold' 'font.weight: Font.Normal'
           '';
