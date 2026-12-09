@@ -389,11 +389,11 @@
           {
             sensor = [
               {
-                # phone alarm if it's between 3am and noon on the upcoming morning, else 9am
+                # phone alarm if it's between 3am and noon on the upcoming morning, else 7:30am
                 name = "Wake time";
                 device_class = "timestamp";
                 state = ''
-                  {% set fallback = today_at('09:00') + timedelta(days=0 if now().hour < 12 else 1) %}
+                  {% set fallback = today_at('07:30') + timedelta(days=0 if now().hour < 12 else 1) %}
                   {% set a = states('sensor.pixel_9_pro_next_alarm') | as_datetime(none) %}
                   {% set a = a | as_local if a is not none else none %}
                   {% if a is not none and a.date() == fallback.date() and 3 <= a.hour < 12 %}
