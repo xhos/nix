@@ -130,6 +130,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    aard = {
+      url = "git+ssh://git@enrai.ts.xhos.dev:2222/xhos/aard?ref=main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # --- utilities ------------------------------------------------------
     flake-parts = {
       url = "github:hercules-ci/flake-parts";

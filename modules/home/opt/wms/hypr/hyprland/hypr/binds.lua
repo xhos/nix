@@ -214,7 +214,7 @@ end
 hl.bind(modshift .. " + S", app("screenshot"))
 hl.bind(modshift .. " + E", app("bemoji"))
 
-hl.bind("ALT + code:65", app("rofi -show drun -run-command 'uwsm-app -- {cmd}'"))
+hl.bind("ALT + code:65", hl.dsp.exec_cmd("vicinae toggle"))
 
 hl.bind(mod .. " + V", hl.dsp.exec_cmd(popup("clipse")))
 hl.bind(modshift .. " + B", hl.dsp.exec_cmd(popup("bluetui")))

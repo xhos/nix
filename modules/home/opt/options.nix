@@ -35,6 +35,7 @@
     bar = mkOption {
       type = types.enum [
         "waybar"
+        "aard"
         "none"
       ];
       default = "none";

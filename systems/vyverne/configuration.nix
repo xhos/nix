@@ -80,7 +80,18 @@
         linkConfig = {
           Name = "lan0";
           WakeOnLan = "magic";
+          RxBufferSize = 8184; # atlantic max, defaults to 2048, drops rx bursts at 10G
         };
+      };
+
+      # 4 MB default send buffer caps single-stream upload to distant hosts at 8 Gbps
+      boot.kernel.sysctl = {
+        "net.core.default_qdisc" = "fq";
+        "net.ipv4.tcp_congestion_control" = "bbr";
+        "net.core.rmem_max" = 33554432;
+        "net.core.wmem_max" = 33554432;
+        "net.ipv4.tcp_rmem" = "4096 131072 33554432";
+        "net.ipv4.tcp_wmem" = "4096 16384 33554432";
       };
 
       systemd.network.networks."05-lan0" = {
@@ -186,8 +197,8 @@
       side = "Samsung Electric Company LS27AG30x H4PW500403";
     in {
       stylix.image = pkgs.fetchurl {
-        url = "http://pics.xhos.dev/u/SI12IF.png";
-        sha256 = "sha256-qhRiShVq0VBiVQW5pYOWHDn/14o/PTLOlSpju8KTyRk=";
+        url = "https://w.wallhaven.cc/full/je/wallhaven-jerok5.png";
+        sha256 = "sha256-esPZ1qf5BNUa05Qp3swxSzVpw24LTLybmwZQqjgG48w=";
       };
       stylix.base16Scheme = "${pkgs.base16-schemes}/share/themes/material-darker.yaml";
 
@@ -204,7 +215,7 @@
       };
 
       wm = "hyprland";
-      bar = "waybar";
+      bar = "aard";
       shell = "zsh";
       prompt = "starship";
       browser = "zen";
@@ -221,7 +232,7 @@
       };
 
       modules.wallpaperEngine = {
-        enable = true;
+        enable = false;
         wallpaper = 3068206129; # lunar tear garden
         screens = [main side];
         crops.${side} = "608:1080:0:0";

@@ -41,7 +41,7 @@
   # full — workhorses/desktops get this on top of essential
   fullCliPkgs = with pkgs; [
     caligula
-    speedtest-cli
+    ookla-speedtest
     wirelesstools
     fan2go
     nix-prefetch-git

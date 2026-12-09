@@ -10,7 +10,7 @@ for _, ns in ipairs({ "RegularWindow", "PopupWindow", "wvkbd", "gtk-layer-shell"
 end
 
 -- Blur plus a fully transparent base so the blur actually shows through.
-for _, ns in ipairs({ "notifications", "rofi" }) do
+for _, ns in ipairs({ "notifications", "rofi", "vicinae" }) do
   hl.layer_rule({
     match        = { namespace = "^(" .. ns .. ")$" },
     blur         = true,
@@ -19,7 +19,7 @@ for _, ns in ipairs({ "notifications", "rofi" }) do
 end
 
 hl.layer_rule({
-  match        = { namespace = "^(waybar)$" },
+  match        = { namespace = "^(waybar|aard-.*)$" },
   blur         = true,
   ignore_alpha = 0.0,
   blur_popups  = true,

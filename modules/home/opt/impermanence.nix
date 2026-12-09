@@ -100,6 +100,7 @@ in {
             ".config/github-copilot" # zed stores its copilot auth here
             ".config/sops"
             ".config/nvim"
+            ".config/ookla" # speedtest license acceptance
 
             ".zen"
             ".ssh"

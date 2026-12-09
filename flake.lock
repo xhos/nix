@@ -1,5 +1,26 @@
 {
   "nodes": {
+    "aard": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796786906,
+        "narHash": "sha256-556eM45CLISoKe/WNkdyBkL7ayWw+FbszfuplTFK1FM=",
+        "ref": "main",
+        "rev": "e8c29c7ef6f2626cfcc13a0f0b59f759bbd600c3",
+        "revCount": 34,
+        "type": "git",
+        "url": "ssh://git@enrai.ts.xhos.dev:2222/xhos/aard"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "ssh://git@enrai.ts.xhos.dev:2222/xhos/aard"
+      }
+    },
     "base16": {
       "inputs": {
         "fromYaml": "fromYaml"
@@ -1119,11 +1140,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1777970317,
-        "narHash": "sha256-0mcIs19XJtZDpiFqtKy/hAdtDNvWmjvh+mDTLu6eN/8=",
+        "lastModified": 1796785792,
+        "narHash": "sha256-reUMe3J2d7b2MGjGGGz6dnhFV2je9mjh2gSk8ecMlDg=",
         "owner": "xhos",
         "repo": "logi-hypr",
-        "rev": "c0f2b01c3034f16fd46087c033f13afe3e43e4b7",
+        "rev": "bbbd441a652efaf8d6a802834a394c5550fb2a7b",
         "type": "github"
       },
       "original": {
@@ -1695,6 +1716,7 @@
     },
     "root": {
       "inputs": {
+        "aard": "aard",
         "bootvine": "bootvine",
         "declarr": "declarr",
         "deploy-rs": "deploy-rs",
