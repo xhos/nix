@@ -155,6 +155,7 @@
     persist.dirs = [
       ".config/vicinae" # gui-written settings.json
       ".local/share/vicinae" # clipboard history, usage ranking
+      ".local/state/vicinae" # first-run/news state, otherwise the setup window returns every boot
     ];
   };
 }
