@@ -67,10 +67,11 @@
         memoryPercent = 25;
       };
 
-      # /nix is 100G and ci builds every host here
+      # /nix is 100G and ci builds every host here. min-free must exceed the largest
+      # single path (resolve src is ~11G) since auto-gc can't keep up with a fast download
       nix.settings = {
-        min-free = 5 * 1024 * 1024 * 1024;
-        max-free = 15 * 1024 * 1024 * 1024;
+        min-free = 25 * 1024 * 1024 * 1024;
+        max-free = 50 * 1024 * 1024 * 1024;
       };
 
       system.stateVersion = "26.11";
