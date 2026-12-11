@@ -52,5 +52,12 @@
     };
   };
 
+  # kodama connects to HA's mcp once at startup and never retries, so wait for HA to listen
+  systemd.services.kodama = {
+    after = ["home-assistant.service"];
+    wants = ["home-assistant.service"];
+    preStart = "for i in $(seq 120); do (exec 3<>/dev/tcp/127.0.0.1/8123) 2>/dev/null && exit 0; sleep 1; done";
+  };
+
   persist.dirs = ["/var/lib/kodama"];
 }
