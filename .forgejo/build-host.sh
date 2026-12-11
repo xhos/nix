@@ -5,7 +5,8 @@ set -euo pipefail
 
 drv=$1
 min_free=$((50 * 1024 * 1024 * 1024))
-roots=$(mktemp -d)
+# not /tmp: the runner has PrivateTmp, so the daemon's gc wouldn't see roots there
+roots=$(mktemp -d -p "$PWD" .gcroots.XXXXXX)
 trap 'rm -rf "$roots"' EXIT
 
 # root the drv closure too, or gc would drop not-yet-built drvs
