@@ -69,10 +69,13 @@
 
       # /nix is 100G and ci builds every host here. min-free must exceed the largest
       # single path (resolve src is ~11G) since auto-gc can't keep up with a fast download
+      # build scratch lives on /persist (~155G) so it doesn't compete with the store
       nix.settings = {
         min-free = 25 * 1024 * 1024 * 1024;
         max-free = 50 * 1024 * 1024 * 1024;
+        build-dir = "/persist/nix-build";
       };
+      systemd.tmpfiles.rules = ["D /persist/nix-build 0700 root root -"];
 
       system.stateVersion = "26.11";
 

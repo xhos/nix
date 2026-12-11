@@ -35,10 +35,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # staged so a host's build-time deps never all sit on /nix at once; pushes as it goes
       - name: build
-        run: nix build --no-link --print-out-paths ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel" > toplevel
-
-      - name: push
         env:
           NIKS3_SERVER_URL: http://enrai.ts.xhos.dev:5751
           NIKS3_TOKEN: ${{ secrets.NIKS3_TOKEN }}
@@ -46,4 +44,5 @@ jobs:
           export NIKS3_AUTH_TOKEN_FILE=$(mktemp)
           trap 'rm -f "$NIKS3_AUTH_TOKEN_FILE"' EXIT
           printf '%s' "$NIKS3_TOKEN" > "$NIKS3_AUTH_TOKEN_FILE"
-          nix run --inputs-from . niks3#niks3 -- push "$(cat toplevel)"
+          drv=$(nix eval --raw ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel.drvPath")
+          .forgejo/build-host.sh "$drv"
