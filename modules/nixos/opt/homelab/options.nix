@@ -36,6 +36,12 @@
         default = "tag:guest";
         description = "tag for guest devices, limited to game ports and services marked guest";
       };
+
+      kindleTag = lib.mkOption {
+        type = lib.types.str;
+        default = "tag:kindle";
+        description = "tag for e-readers, limited to caddy and services that allow it";
+      };
     };
   };
 }

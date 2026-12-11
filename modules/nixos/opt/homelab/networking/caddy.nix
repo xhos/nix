@@ -49,7 +49,7 @@
             lib.optionalString (!svc.guest) ''
               @tailnet remote_ip 100.64.0.0/10
               forward_auth @tailnet 127.0.0.1:${toString gatePort} {
-                uri /
+                uri /?allow=${lib.concatStringsSep "," svc.allowTags}
                 header_up Remote-Addr {remote_host}
                 header_up Remote-Port {remote_port}
               }

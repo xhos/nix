@@ -29,6 +29,18 @@
       fuse
     ];
 
+    virtualisation.oci-containers.backend = "podman";
+
+    # outbound access for containers on the default bridge
+    homelab.firewall.extraForwardRules = ''
+      iifname "podman0" accept
+      oifname "podman0" accept
+    '';
+
+    homelab.firewall.extraPostroutingRules = ''
+      ip saddr 10.88.0.0/16 masquerade
+    '';
+
     # keep containers running after logout
     users.users.xhos.linger = true;
   };

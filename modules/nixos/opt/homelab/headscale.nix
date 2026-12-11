@@ -51,7 +51,7 @@
     # any policy makes headscale deny by default. owner devices and servers keep
     # full access; guests get caddy (which gates per vhost) and the game ports
     policy = pkgs.writeText "headscale-policy.json" (builtins.toJSON {
-      tagOwners = lib.genAttrs [tn.serverTag tn.guestTag] (_: ["${tn.owner}@"]);
+      tagOwners = lib.genAttrs [tn.serverTag tn.guestTag tn.kindleTag] (_: ["${tn.owner}@"]);
       acls = [
         {
           action = "accept";
@@ -62,6 +62,11 @@
           action = "accept";
           src = [tn.guestTag];
           dst = ["${tn.serverTag}:${lib.concatMapStringsSep "," toString ([443] ++ guestPorts)}"];
+        }
+        {
+          action = "accept";
+          src = [tn.kindleTag];
+          dst = ["${tn.serverTag}:443"];
         }
       ];
     });

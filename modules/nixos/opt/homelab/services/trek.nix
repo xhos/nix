@@ -23,17 +23,13 @@
 
     persist.dirs = ["/var/lib/trek" "/var/backup/trek"];
 
-    virtualisation.podman = {
-      enable = true;
-      dockerCompat = true;
-    };
+    homelab.docker.enable = true;
 
     # to update
     # sudo podman pull mauriceboe/trek:latest
     # sudo systemctl restart podman-trek.service
     #
     virtualisation.oci-containers = {
-      backend = "podman";
       containers.trek = {
         image = "ghcr.io/xhos/trek-with-map-drawing:latest";
         ports = ["127.0.0.1:3001:3000"];
@@ -83,14 +79,5 @@
       "d /var/lib/trek/uploads/avatars 0777 root root -"
       "d /var/backup/trek 0750 root root -"
     ];
-
-    homelab.firewall.extraForwardRules = ''
-      iifname "podman0" accept
-      oifname "podman0" accept
-    '';
-
-    homelab.firewall.extraPostroutingRules = ''
-      ip saddr 10.88.0.0/16 masquerade
-    '';
   };
 }

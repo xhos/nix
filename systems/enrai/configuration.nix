@@ -149,6 +149,7 @@
         };
 
         atuin.enable = true;
+        cwa.enable = true;
         cliproxyapi = {
           enable = true;
           clients = ["kodama" "nagomi"];

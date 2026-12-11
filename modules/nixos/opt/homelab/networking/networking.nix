@@ -32,6 +32,11 @@ in {
           default = false;
           description = "Whether tag:guest devices may reach this internal service";
         };
+        allowTags = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          default = [];
+          description = "Extra tailnet tags the gate lets through to this internal service";
+        };
         name = lib.mkOption {
           type = lib.types.str;
           default = "";

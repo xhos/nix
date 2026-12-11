@@ -2,7 +2,7 @@
 
 usage: tailnet-gate.py <port> <owner> <server-tag>
 
-Caddy sends Remote-Addr / Remote-Port of the client; the node is looked up via
+Caddy passes extra tags a vhost admits as ?allow=tag:a,tag:b and sends Remote-Addr / Remote-Port of the client; the node is looked up via
 tailscaled's LocalAPI. Anything that isn't positively identified is refused.
 """
 
@@ -38,13 +38,13 @@ def whois(addr):
         conn.close()
 
 
-def allowed(info, owner, server_tag):
+def allowed(info, owner, tags_ok):
     if info is None:
         return False
     # tagged nodes have no user, so only the tag says what they are
     tags = (info.get("Node") or {}).get("Tags") or []
     if tags:
-        return server_tag in tags
+        return any(t in tags_ok for t in tags)
     login = (info.get("UserProfile") or {}).get("LoginName", "")
     return login.split("@")[0] == owner
 
@@ -55,10 +55,12 @@ def main():
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             addr, rport = self.headers.get("Remote-Addr"), self.headers.get("Remote-Port")
+            query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            tags_ok = {server_tag, *",".join(query.get("allow", [])).split(",")} - {""}
             ok = False
             if addr and rport:
                 try:
-                    ok = allowed(whois(f"{addr}:{rport}"), owner, server_tag)
+                    ok = allowed(whois(f"{addr}:{rport}"), owner, tags_ok)
                 except OSError:
                     pass
             self.send_response(204 if ok else 403)
