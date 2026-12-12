@@ -89,7 +89,6 @@
   guiPkgs = with pkgs; [
     # Browsers & editors
     vscode
-    chromium
     inputs.zen-browser.packages."${pkgs.stdenv.hostPlatform.system}".default
 
     # Media

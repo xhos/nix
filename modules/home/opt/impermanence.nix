@@ -96,7 +96,6 @@ in {
             ".config/calibre"
             ".config/Code"
             ".config/obsidian"
-            ".config/chromium"
             ".config/github-copilot" # zed stores its copilot auth here
             ".config/sops"
             ".config/nvim"
