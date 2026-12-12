@@ -20,12 +20,16 @@ hl.window_rule({
 })
 
 hl.window_rule({
-  match     = { initial_class = "^(vesktop|discord)$" },
+  match     = { initial_class = "^(vesktop|discord|com\\.discord\\.libdiscord)$" },
   workspace = "12 silent",
 })
 
 -- Restore the captured portrait layout whenever either app opens, regardless
 -- of launch order: Materialgram above Discord, with content heights 567/1319.
+local function is_discord(w)
+  return w.class == "vesktop" or w.class == "discord" or w.class == "com.discord.libdiscord"
+end
+
 local function arrange_chat()
   local telegram, discord
   local windows = hl.get_windows({ workspace = "12", floating = false, mapped = true })
@@ -34,7 +38,7 @@ local function arrange_chat()
   for _, w in ipairs(windows) do
     if w.class == "io.github.kukuruzka165.materialgram" then
       telegram = w
-    elseif w.class == "vesktop" or w.class == "discord" then
+    elseif is_discord(w) then
       discord = w
     end
   end
@@ -60,7 +64,7 @@ local function arrange_chat()
 end
 
 hl.on("window.open", function(w)
-  if w.class == "io.github.kukuruzka165.materialgram" or w.class == "vesktop" or w.class == "discord" then
+  if w.class == "io.github.kukuruzka165.materialgram" or is_discord(w) then
     -- Run after the new window has joined the tiling tree.
     hl.timer(arrange_chat, { timeout = 100, type = "oneshot" })
   end

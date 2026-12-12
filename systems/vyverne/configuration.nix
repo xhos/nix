@@ -1,6 +1,6 @@
 {inputs, ...}: {
   hosts.vyverne = {
-    features = with inputs.self.modules.nixos; [tailnet kodama desktop games assetto-corsa beammp clips kdeconnect obs sunshine];
+    features = with inputs.self.modules.nixos; [tailnet kodama desktop games assetto-corsa beammp clips kdeconnect obs sunshine sunbird];
 
     nixos = {
       inputs,
@@ -241,7 +241,6 @@
       hyprland.execOnce = [
         "spotify"
         "materialgram"
-        "vesktop"
       ];
 
       home.packages = with pkgs; [
