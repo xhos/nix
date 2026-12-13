@@ -41,6 +41,7 @@ hl.config({
 
   decoration = {
     rounding         = nix.rounding,
+    rounding_power   = 3,
     inactive_opacity = 1,
     dim_special      = 0,
 

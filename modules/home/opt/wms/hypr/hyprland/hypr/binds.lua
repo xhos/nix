@@ -216,7 +216,11 @@ hl.bind(modshift .. " + E", app("bemoji"))
 
 hl.bind("ALT + code:65", hl.dsp.exec_cmd("vicinae toggle"))
 
-hl.bind(mod .. " + V", hl.dsp.exec_cmd(popup("clipse")))
+if nix.features.aard then
+  hl.bind(mod .. " + V", hl.dsp.global("aard:clipboard"))
+else
+  hl.bind(mod .. " + V", hl.dsp.exec_cmd(popup("clipse")))
+end
 hl.bind(modshift .. " + B", hl.dsp.exec_cmd(popup("bluetui")))
 hl.bind(modshift .. " + N", hl.dsp.exec_cmd(popup("impala")))
 hl.bind(modshift .. " + A", hl.dsp.exec_cmd(popup("wiremix")))

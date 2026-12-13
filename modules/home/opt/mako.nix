@@ -3,7 +3,8 @@
   lib,
   ...
 }: {
-  services.mako = lib.mkIf (config.headless != true) {
+  # aard is its own notification server
+  services.mako = lib.mkIf (config.headless != true && config.bar != "aard") {
     enable = true;
     settings = {
       font = "Hack 12";

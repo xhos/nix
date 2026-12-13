@@ -159,9 +159,9 @@
         wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
         mic_status=$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@)
         if echo "$mic_status" | grep -q "MUTED"; then
-            notify-send -e -u low -i "$iDIR/microphone-mute.png" "mic off"
+            notify-send -e -h string:x-canonical-private-synchronous:mic_notif -u low -i "$iDIR/microphone-mute.png" "mic off"
         else
-            notify-send -e -u low -i "$iDIR/microphone.png" "mic on"
+            notify-send -e -h string:x-canonical-private-synchronous:mic_notif -u low -i "$iDIR/microphone.png" "mic on"
         fi
     }
 
@@ -244,11 +244,14 @@
   };
 in {
   config = lib.mkIf (config.wm == "hyprland") {
-    hyprland.execOnce = [
-      "uwsm-app -- clipse -listen"
-      "uwsm-app -- wl-paste --type text --watch cliphist store"
-      "uwsm-app -- wl-paste --type image --watch cliphist store"
-    ];
+    # clipse -listen kills every other wl-paste watcher, cliphist's included
+    hyprland.execOnce =
+      if config.bar == "aard"
+      then [
+        "uwsm-app -- wl-paste --type text --watch cliphist store"
+        "uwsm-app -- wl-paste --type image --watch cliphist store"
+      ]
+      else ["uwsm-app -- clipse -listen"];
 
     home.packages = with pkgs; [
       # things actully neeeded on hyprland

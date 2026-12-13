@@ -42,6 +42,7 @@
 
     features = {
       waybar = config.bar == "waybar";
+      aard = config.bar == "aard";
     };
 
     colors = {

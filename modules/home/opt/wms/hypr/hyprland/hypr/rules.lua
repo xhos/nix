@@ -19,7 +19,7 @@ for _, ns in ipairs({ "notifications", "rofi", "vicinae" }) do
 end
 
 hl.layer_rule({
-  match        = { namespace = "^(waybar|aard-.*)$" },
+  match        = { namespace = "^(waybar|aard-(bar|widgets))$" },
   blur         = true,
   ignore_alpha = 0.0,
   blur_popups  = true,
