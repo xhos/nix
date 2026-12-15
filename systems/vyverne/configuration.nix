@@ -197,8 +197,8 @@
       side = "Samsung Electric Company LS27AG30x H4PW500403";
     in {
       stylix.image = pkgs.fetchurl {
-        url = "https://w.wallhaven.cc/full/je/wallhaven-jerok5.png";
-        sha256 = "sha256-esPZ1qf5BNUa05Qp3swxSzVpw24LTLybmwZQqjgG48w=";
+        url = "http://pics.xhos.dev/u/qdoTSk.png";
+        sha256 = "sha256-erGaHT7ElOBFn4uHAMoHEhujgP+B6UVnYO4jAgYxObc=";
       };
       stylix.base16Scheme = "${pkgs.base16-schemes}/share/themes/material-darker.yaml";
 
@@ -231,12 +231,13 @@
         additionalLibraryPaths = ["/games/SteamLibrary"];
       };
 
-      modules.wallpaperEngine = {
-        enable = false;
-        wallpaper = 3068206129; # lunar tear garden
-        screens = [main side];
-        crops.${side} = "608:1080:0:0";
-      };
+      # modules.wallpaperEngine = {
+      #   enable = true;
+      #   wallpaper = 3004181306; # nier automata winter concert
+      #   fps = 120;
+      #   screens = [main side];
+      #   crops.${side} = "1215:2160:0:0";
+      # };
 
       hyprland.execOnce = [
         "spotify"
