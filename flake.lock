@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797216386,
-        "narHash": "sha256-WJFf6HNr3FPBxWpdTAUwpMrNc1sbIUFqLborRE7vkCs=",
+        "lastModified": 1797471499,
+        "narHash": "sha256-TDJDmMOAPqThzAJSFEPK2/Pl9MY/GnpZpqIn9NSfSpI=",
         "ref": "main",
-        "rev": "61383e7b779a9d1c4656e64dce856687a4fc2085",
-        "revCount": 39,
+        "rev": "5b875194ccef0531c6b9d3444840b50e0489a0f6",
+        "revCount": 40,
         "type": "git",
         "url": "ssh://git@enrai.ts.xhos.dev:2222/xhos/aard"
       },
