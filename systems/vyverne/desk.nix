@@ -7,6 +7,9 @@
       Name = "lan0";
       WakeOnLan = "magic";
       RxBufferSize = 8184;
+      AutoNegotiation = false;
+      BitsPerSecond = "5G";
+      Duplex = "full";
     };
   };
 
