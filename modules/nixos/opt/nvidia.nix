@@ -4,7 +4,10 @@
   pkgs,
   ...
 }: {
-  options.nvidia.enable = lib.mkEnableOption "NVIDIA GPU support with CUDA";
+  options.nvidia = {
+    enable = lib.mkEnableOption "NVIDIA GPU support";
+    cuda = lib.mkEnableOption "the CUDA toolkit" // {default = true;};
+  };
 
   config = lib.mkIf config.nvidia.enable {
     hardware.nvidia = {
@@ -38,9 +41,9 @@
       SDL_RENDER_DRIVER = "opengl";
     };
 
-    environment.systemPackages = with pkgs; [
+    environment.systemPackages = lib.optionals config.nvidia.cuda (with pkgs; [
       cudatoolkit
       cudaPackages.cudnn
-    ];
+    ]);
   };
 }

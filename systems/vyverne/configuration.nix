@@ -1,6 +1,6 @@
 {inputs, ...}: {
   hosts.vyverne = {
-    features = with inputs.self.modules.nixos; [tailnet kodama desktop games assetto-corsa beammp clips kdeconnect obs sunshine sunbird];
+    features = with inputs.self.modules.nixos; [tailnet kodama desktop games assetto-corsa beammp clips kdeconnect obs sunshine sunbird ledfx reboot-averne];
 
     nixos = {
       inputs,
@@ -11,6 +11,7 @@
       imports = [
         ./hardware-configuration.nix
         ./disko.nix
+        ./desk.nix
         inputs.disko.nixosModules.disko
         inputs.sops-nix.nixosModules.sops
       ];
@@ -42,9 +43,6 @@
       };
       bootvine.enable = true;
 
-      # dual-boots Windows, which wants the RTC in local time
-      time.hardwareClockInLocalTime = true;
-
       boot.supportedFilesystems = ["zfs"];
       boot.zfs.forceImportRoot = false;
       boot.kernelParams = [
@@ -73,38 +71,6 @@
         memoryPercent = 50; # up to 50% of RAM as compressed swap
       };
 
-      # ── networking ────────────────────────────────────────────────────────
-      # match by mac, the nixos wakeOnLan option matches OriginalName which is still eth0 at boot
-      systemd.network.links."10-lan0" = {
-        matchConfig.PermanentMACAddress = "3c:8c:f8:61:df:78";
-        linkConfig = {
-          Name = "lan0";
-          WakeOnLan = "magic";
-          RxBufferSize = 8184; # atlantic max, defaults to 2048, drops rx bursts at 10G
-        };
-      };
-
-      # 4 MB default send buffer caps single-stream upload to distant hosts at 8 Gbps
-      boot.kernel.sysctl = {
-        "net.core.default_qdisc" = "fq";
-        "net.ipv4.tcp_congestion_control" = "bbr";
-        "net.core.rmem_max" = 33554432;
-        "net.core.wmem_max" = 33554432;
-        "net.ipv4.tcp_rmem" = "4096 131072 33554432";
-        "net.ipv4.tcp_wmem" = "4096 16384 33554432";
-      };
-
-      systemd.network.networks."05-lan0" = {
-        matchConfig.MACAddress = "3c:8c:f8:61:df:78";
-        address = ["10.0.0.11/24"];
-        gateway = ["10.0.0.1"];
-        networkConfig = {
-          DHCP = "no";
-          IPv6AcceptRA = true;
-        };
-        linkConfig.RequiredForOnline = "no";
-      };
-
       # ── access ────────────────────────────────────────────────────────────
       users.users.xhos.openssh.authorizedKeys.keyFiles = [./vyverne.pub];
 
@@ -118,31 +84,6 @@
           }
         });
       '';
-
-      # ── audio routing ─────────────────────────────────────────────────────
-      services.pipewire.wireplumber.extraConfig."51-disable-unused" = {
-        "monitor.alsa.rules" = [
-          # whole cards: no output or input wanted
-          {
-            matches = [
-              {"device.name" = "alsa_card.pci-0000_02_00.1";} # HDA NVidia
-              {"device.name" = "alsa_card.pci-0000_00_1f.3";} # HDA Intel PCH
-              {"device.name" = "~alsa_card.usb-Sony_Interactive_Entertainment_DualSense.*";}
-            ];
-            actions.update-props."device.disabled" = true;
-          }
-          # single nodes: USB PnP is mic-only, Arctis 7 is output-only
-          {
-            matches = [
-              {"node.name" = "~alsa_output.usb-0c76_USB_PnP_Audio_Device-00.*";}
-              {"node.name" = "~alsa_input.usb-SteelSeries_SteelSeries_Arctis_7-00.*";}
-            ];
-            actions.update-props."node.disabled" = true;
-          }
-        ];
-        # no HFP/HSP, so the XM5 never exposes a mic and never drops out of LDAC
-        "monitor.bluez.properties"."bluez5.roles" = ["a2dp_source"];
-      };
 
       # ── peripherals ───────────────────────────────────────────────────────
       services.hardware.openrgb.enable = true;
