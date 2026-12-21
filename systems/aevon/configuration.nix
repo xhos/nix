@@ -17,22 +17,13 @@
       wsl.enable = true;
       wsl.defaultUser = "xhos";
 
-      # scanning the windows PATH over 9p makes completion and command-not-found
-      # crawl; the few windows binaries we want get shims in modules/home/opt/wsl.nix
       wsl.interop.includePath = false;
       wsl.wslConf.interop.appendWindowsPath = false;
 
-      # WSL's init mounts its own tmpfs (holding the WSLg wayland-0 symlinks) over
-      # /run/user/<uid> right before it opens the login session. With linger, user@<uid>
-      # has started seconds earlier, so its bus and sockets end up in the shadowed
-      # mount and switch-to-configuration fails with "Failed to open dbus connection".
-      # Hold user@ until WSL's mount is in place so everything lives in the visible one.
       systemd.services."user@".serviceConfig.ExecStartPre = let
         waitForWslMount = pkgs.writeShellScript "wait-for-wsl-runtime-dir" ''
           dir=/run/user/$1
           [ -d /mnt/wslg ] || exit 0
-          # WSL waits up to 10s for systemd to finish booting before it mounts,
-          # so the timeout has to be longer than that.
           for _ in $(${pkgs.coreutils}/bin/seq 1 75); do
             n=$(${pkgs.gawk}/bin/awk -v d="$dir" '$5 == d' /proc/self/mountinfo | ${pkgs.coreutils}/bin/wc -l)
             [ "$n" -ge 2 ] && exit 0
@@ -42,8 +33,6 @@
         '';
       in ["${waitForWslMount} %i"];
 
-      # Fallback for when the wait above loses the race anyway: restart user@ if its
-      # bus socket is missing so the rebuild can still reload user units.
       system.activationScripts.wslUserBus.text = let
         user = config.wsl.defaultUser;
         systemctl = "${config.systemd.package}/bin/systemctl";
@@ -77,12 +66,17 @@
 
       modules.wsl = {
         windowsHome = "/mnt/c/Users/KudriaMa";
-        memory = "10GB"; # host has 16GB
+        memory = "10GB";
         terminalProfileGuid = "{41ae03f2-5542-51cf-a1c0-3a444db570ec}";
       };
 
-      # eiad's own `build` devshell script compiles into .build/
       home.sessionPath = ["${config.home.homeDirectory}/work/eiad/.build"];
+
+      programs.zsh.initContent = ''
+        if command -v eiad >/dev/null; then
+          source <(eiad completion zsh)
+        fi
+      '';
 
       home.packages = [pkgs.oracle-instantclient];
       home.sessionVariables = {
