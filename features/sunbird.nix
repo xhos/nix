@@ -141,7 +141,7 @@
           genericName = "Internet Messenger";
           comment = "Discord Phoenix with Sunbird plugins";
           exec = "${sunbird}/bin/sunbird %U";
-          icon = "discord";
+          icon = "${./sunbird.svg}";
           categories = ["Network" "InstantMessaging" "Chat"];
           mimeType = ["x-scheme-handler/discord"];
           settings = {
@@ -172,6 +172,15 @@
       };
 
     xdg.mimeApps.defaultApplications."x-scheme-handler/discord" = "discord.desktop";
+
+    xdg.configFile."wireplumber/wireplumber.conf.d/50-discord-mic-volume.conf".text = builtins.toJSON {
+      "access.rules" = [
+        {
+          matches = [{"application.process.binary" = "discord-phoenix";}];
+          actions.update-props.default_permissions = "rx";
+        }
+      ];
+    };
 
     persist.dirs = [
       ".local/opt" # whole parent: sunbird's updater swaps discord-phoenix with sibling .update/.old dirs
