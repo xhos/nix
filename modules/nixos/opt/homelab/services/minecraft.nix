@@ -92,6 +92,21 @@ in {
       '')
     ];
 
+    homelab.tg-notify.enable = true;
+    systemd.services.gtnh-powerfails = {
+      description = "GregTech powerfail alerts";
+      wantedBy = ["multi-user.target"];
+      wants = ["network-online.target"];
+      after = ["network-online.target"];
+      serviceConfig = {
+        ExecStart = "${pkgs.python3}/bin/python3 ${./minecraft/powerfails.py} ${dir}/World1/gtnhteams ${./minecraft/machines.json}";
+        EnvironmentFile = config.sops.secrets."env/tg-notify".path;
+        User = "minecraft";
+        Group = "minecraft";
+        Restart = "always";
+      };
+    };
+
     systemd.services.minecraft = {
       wantedBy = ["multi-user.target"];
       after = ["network.target" "minecraft.socket"];
