@@ -17,7 +17,7 @@ resource "oci_core_instance" "arashi" {
   source_details {
     source_type = "image"
     source_id   = oci_core_image.nixos_arm.id
-    # 200 gb free in total, the two micros use 50 each
+    # 200 gb free in total, mizore uses 50
     boot_volume_size_in_gbs = 100
   }
 
@@ -71,32 +71,6 @@ resource "oci_core_instance" "mizore" {
     subnet_id        = oci_core_subnet.public.id
     assign_public_ip = true
     display_name     = "mizore-vnic"
-  }
-
-  launch_options {
-    network_type     = "PARAVIRTUALIZED"
-    boot_volume_type = "PARAVIRTUALIZED"
-  }
-
-  depends_on = [oci_core_compute_image_capability_schema.nixos_x86]
-}
-
-resource "oci_core_instance" "proxy_1" {
-  compartment_id      = var.compartment_ocid
-  availability_domain = local.ad
-  display_name        = "proxy-1"
-  shape               = "VM.Standard.E2.1.Micro"
-
-  source_details {
-    source_type             = "image"
-    source_id               = oci_core_image.nixos_x86.id
-    boot_volume_size_in_gbs = 50
-  }
-
-  create_vnic_details {
-    subnet_id        = oci_core_subnet.public.id
-    assign_public_ip = true
-    display_name     = "proxy1-vnic"
   }
 
   launch_options {

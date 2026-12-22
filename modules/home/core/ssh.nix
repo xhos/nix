@@ -1,6 +1,5 @@
 {config, ...}: {
   sops.secrets = {
-    "ssh/proxy".mode = "0600";
     "ssh/mizore".mode = "0600";
     "ssh/arashi".mode = "0600";
     "ssh/mc".mode = "0600";
@@ -39,18 +38,6 @@
         IdentityFile = "${config.home.homeDirectory}/.ssh/azure";
       };
       # VPS
-      "proxy-1" = {
-        HostName = "40.233.109.227";
-        User = "xhos";
-        IdentitiesOnly = true;
-        IdentityFile = config.sops.secrets."ssh/proxy".path;
-      };
-      "proxy-2" = {
-        HostName = "89.168.83.242";
-        User = "root";
-        IdentitiesOnly = true;
-        IdentityFile = config.sops.secrets."ssh/proxy".path;
-      };
       "mizore" = {
         HostName = "40.233.96.175";
         User = "xhos";
