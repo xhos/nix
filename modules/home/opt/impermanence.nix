@@ -1,6 +1,7 @@
 {
   lib,
   config,
+  osConfig,
   ...
 }: let
   persistIf = condition: persistConfig: lib.mkIf condition persistConfig;
@@ -29,7 +30,7 @@ in {
 
     systemd.user.tmpfiles.rules = ["e %h/.cache/nix/eval-cache-v6 - - - 14d"];
 
-    home.persistence."/persist" = lib.mkIf config.impermanence.enable (lib.mkMerge [
+    home.persistence.${osConfig.impermanence.userPath or "/persist"} = lib.mkIf config.impermanence.enable (lib.mkMerge [
       {
         directories =
           [

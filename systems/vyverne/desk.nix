@@ -1,4 +1,44 @@
-{
+{config, ...}: {
+  audio.enable = true;
+  bluetooth.enable = true;
+  nvidia.enable = true;
+  impermanence.enable = true;
+  bootvine.enable = true;
+
+  wm = "hyprland";
+  greeter = "yawn";
+
+  # must be the same on both, or zfs refuses the pool the other one used last
+  networking.hostId = "9a7bef04";
+  boot.supportedFilesystems = ["zfs"];
+  boot.zfs.forceImportRoot = false;
+
+  boot.kernelParams = [
+    "hid_apple.fnmode=2" # fix fn keys on infi75
+    "acpi_enforce_resources=lax" # MSI reserves the SuperIO range in ACPI, nct6775 won't bind without this
+    "zfs.zfs_arc_max=8589934592" # 8 GB; uncapped the ARC took 13+ GB and pushed the desktop and local LLMs into swap
+  ];
+  boot.kernelModules = ["nct6775"]; # motherboard fan headers
+  boot.extraModprobeConfig = "options btusb enable_autosuspend=0";
+
+  # downloading ram
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
+    memoryPercent = 50; # up to 50% of RAM as compressed swap
+  };
+
+  services.hardware.openrgb.enable = true;
+
+  # monitor brightness over DDC/CI (ddcutil, driven by brightness-script)
+  hardware.i2c.enable = true;
+  users.users.xhos.extraGroups = ["i2c"];
+
+  # case/cpu fan control via the board's NCT6797D (MSI Z390), curves set in the coolercontrol gui
+  programs.coolercontrol.enable = true;
+  # the plugins symlink nixos puts in /etc/coolercontrol has to exist in the persisted copy too, the bind mount hides the real one
+  environment.persistence.${config.impermanence.userPath}.directories = ["/etc/coolercontrol" "/var/lib/coolercontrol"];
+
   time.hardwareClockInLocalTime = true;
 
   systemd.network.links."10-lan0" = {

@@ -12,14 +12,18 @@
         name = "rofi-power";
         runtimeInputs = with pkgs; [rofi systemd];
         text = ''
-          chosen=$(printf '%s\n' \
-            "  Lock" \
-            "  Suspend" \
-            "  Hibernate" \
-            "  Logout" \
-            "  Reboot" \
-            "  Shutdown" \
-            | rofi -dmenu -i -p "Power" -theme-str 'window { width: 320px; } listview { lines: 6; }')
+          options=(
+            "  Lock"
+            "  Suspend"
+            "  Hibernate"
+            "  Logout"
+            "  Reboot"
+          )
+          if command -v reboot-averne >/dev/null; then options+=("  Reboot to averne"); fi
+          options+=("  Shutdown")
+
+          chosen=$(printf '%s\n' "''${options[@]}" \
+            | rofi -dmenu -i -p "Power" -theme-str "window { width: 320px; } listview { lines: ''${#options[@]}; }")
 
           case "''${chosen##* }" in
             Lock)      exec hyprlock ;;
@@ -27,6 +31,7 @@
             Hibernate) exec systemctl hibernate ;;
             Logout)    exec hyprctl dispatch 'hl.dsp.exit()' ;;
             Reboot)    exec systemctl reboot ;;
+            averne)    exec reboot-averne ;;
             Shutdown)  exec systemctl poweroff ;;
           esac
         '';
