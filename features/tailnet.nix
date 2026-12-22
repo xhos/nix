@@ -45,7 +45,6 @@
     };
     systemd.services.tailscaled.wants = ["tailscaled-autoconnect.service"];
 
-    # scraped by homelab.monitoring
     services.prometheus.exporters.node = {
       enable = true;
       enabledCollectors = ["systemd"];

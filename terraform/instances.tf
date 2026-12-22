@@ -23,7 +23,7 @@ resource "oci_core_instance" "arashi" {
 
   create_vnic_details {
     subnet_id        = oci_core_subnet.public.id
-    assign_public_ip = false # uses the reserved ip below
+    assign_public_ip = false
     display_name     = "arashi-vnic"
   }
 
@@ -47,7 +47,6 @@ data "oci_core_private_ips" "arashi" {
   vnic_id = data.oci_core_vnic_attachments.arashi.vnic_attachments[0].vnic_id
 }
 
-# reserved so dns and the vpn endpoint survive replacing the instance
 resource "oci_core_public_ip" "edge" {
   compartment_id = var.compartment_ocid
   display_name   = "edge"

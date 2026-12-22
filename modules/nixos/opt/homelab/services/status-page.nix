@@ -28,7 +28,7 @@
       inherit (svc) name url;
       interval = "1m";
       conditions = ["[STATUS] < 500"] ++ extra;
-      alerts = [{type = "telegram";}];
+      alerts = [{type = "custom";}];
     };
   in {
     homelab.tg-notify.enable = true;
@@ -79,9 +79,20 @@
           dashboard-heading = "status";
           dashboard-subheading = "is it up?";
         };
-        alerting.telegram = {
-          token = "\${TELEGRAM_BOT_TOKEN}";
-          id = "\${TELEGRAM_CHAT_ID}";
+        # the telegram provider has emojis baked into its messages
+        alerting.custom = {
+          url = "https://api.telegram.org/bot\${TELEGRAM_BOT_TOKEN}/sendMessage";
+          method = "POST";
+          headers.Content-Type = "application/json";
+          body = builtins.toJSON {
+            chat_id = "\${TELEGRAM_CHAT_ID}";
+            text = "[ALERT_TRIGGERED_OR_RESOLVED]: [ENDPOINT_NAME] ([ENDPOINT_URL])";
+            link_preview_options.is_disabled = true;
+          };
+          placeholders.ALERT_TRIGGERED_OR_RESOLVED = {
+            TRIGGERED = "down";
+            RESOLVED = "resolved";
+          };
           default-alert = {
             failure-threshold = 3;
             success-threshold = 2;

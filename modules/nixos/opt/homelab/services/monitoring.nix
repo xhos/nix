@@ -53,7 +53,6 @@
                 targets = ["${c.config.networking.hostName}.ts.${domain}:9100"];
                 labels = {
                   instance = c.config.networking.hostName;
-                  # desktops get switched off, only servers alert
                   role =
                     if c.config.profile == "desktop"
                     then "desktop"
@@ -114,13 +113,12 @@
               - bot_token: "''${TELEGRAM_BOT_TOKEN}"
                 chat_id: ''${TELEGRAM_CHAT_ID}
                 parse_mode: ""
-                message: '{{ range .Alerts }}{{ if eq .Status "firing" }}🔥 {{ .Annotations.summary }}{{ else }}✅ resolved: {{ .Annotations.summary }}{{ end }}{{ "\n" }}{{ end }}'
+                message: '{{ range .Alerts }}{{ if eq .Status "firing" }}{{ .Annotations.summary }}{{ else }}resolved: {{ .Annotations.summary }}{{ end }}{{ "\n" }}{{ end }}'
       '';
     };
 
     sops.secrets."monitoring/grafana-secret-key".owner = "grafana";
 
-    # grafana idles near 280M otherwise, on a 1G host
     systemd.services.grafana.environment.GOMEMLIMIT = "200MiB";
 
     services.grafana = {
@@ -146,7 +144,6 @@
           check_for_updates = false;
           check_for_plugin_updates = false;
         };
-        # vmalert does the alerting
         unified_alerting.enabled = false;
         dashboards.default_home_dashboard_path = "${dashboards}/overview.json";
       };
