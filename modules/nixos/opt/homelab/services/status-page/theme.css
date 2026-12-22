@@ -1,0 +1,228 @@
+@font-face {
+  font-family: "Iosevka Aile xhos";
+  src: url("/theme/text.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Iosevka xhos";
+  src: url("/theme/grass.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* palette from xhos.dev, dark surfaces from the forgejo theme.
+   html:root because gatus loads its own stylesheet after this one */
+html:root {
+  --background: 80 16% 96%;
+  --foreground: 96 11% 9%;
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: 80 16% 96%;
+  --popover-foreground: var(--foreground);
+  --primary: 105 45% 30%;
+  --muted: 90 10% 90%;
+  --muted-foreground: 96 5% 38%;
+  --accent: 90 12% 91%;
+  --accent-foreground: var(--foreground);
+  --border: 90 9% 86%;
+  --input: var(--border);
+  --ring: var(--primary);
+  --grass: #3b6e2a;
+  --wilt: #b8453a;
+}
+html:root.dark {
+  --background: 120 8% 7%;
+  --foreground: 76 18% 83%;
+  --popover: 120 8% 9%;
+  --primary: 94 27% 51%;
+  --muted: 120 8% 15%;
+  --muted-foreground: 94 7% 55%;
+  --accent: 120 9% 12%;
+  --border: 120 8% 15%;
+  --grass: #7fa462;
+  --wilt: #d46a5f;
+}
+
+body,
+button,
+input {
+  font-family: "Iosevka Aile xhos", system-ui, sans-serif;
+}
+::selection {
+  background: var(--grass);
+  color: hsl(var(--background));
+}
+.container {
+  max-width: 56rem !important;
+}
+
+/* ---------- header ---------- */
+
+main.relative {
+  position: static !important;
+}
+header {
+  background: none !important;
+  backdrop-filter: none !important;
+}
+header .container {
+  padding-block: 0.9rem !important;
+}
+/* 2px per logo pixel, raised because the blades are bottom heavy */
+header .gap-3:has(> div > img) {
+  align-items: center;
+  gap: 0.6rem !important;
+}
+header div:has(> img) {
+  width: auto !important;
+  height: auto !important;
+}
+header img {
+  width: 24px !important;
+  height: 26px !important;
+  transform: translateY(-3px);
+}
+header h1 {
+  font-size: 1.1rem !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+}
+
+/* ---------- headline, says how things are ---------- */
+
+.dashboard-container {
+  position: static !important;
+}
+.dashboard-container h1 {
+  font-size: 2.2rem !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.02em !important;
+}
+.dashboard-container h1 + p {
+  font-size: 0;
+  margin-top: 0.3rem !important;
+}
+.dashboard-container h1 + p::after {
+  font-size: 1rem;
+  content: "looking around...";
+}
+.dashboard-container:has(.endpoint) h1 + p::after {
+  content: "all good, go touch some grass";
+}
+.dashboard-container:has(.endpoint-content .gap-0\.5 > :last-child:is(.bg-red-500, .bg-red-700)) h1 + p::after {
+  content: "something is wilting";
+  color: var(--wilt);
+}
+
+/* search, filters and the refresh buttons are a lot for eight rows */
+.dashboard-container .mb-6 > .bg-card,
+.dashboard-container h1 + p + *,
+.dashboard-container .mb-6 .gap-4:has(> button) {
+  display: none !important;
+}
+
+/* ---------- one row per service ---------- */
+
+.dashboard-container .grid:has(> .endpoint) {
+  grid-template-columns: 1fr !important;
+  gap: 0 !important;
+  border-top: 1px solid hsl(var(--border));
+}
+.endpoint {
+  border: 0 !important;
+  border-bottom: 1px solid hsl(var(--border)) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  background: none !important;
+  padding-block: 0.9rem;
+}
+.endpoint .endpoint-header,
+.endpoint .endpoint-content {
+  padding: 0 !important;
+}
+.endpoint h3 span {
+  font-size: 1.05rem !important;
+  font-weight: 400;
+  color: var(--grass);
+  text-underline-offset: 0.2em;
+}
+.endpoint .endpoint-header .text-muted-foreground {
+  font-size: 0.85rem !important;
+}
+@media (min-width: 640px) {
+  .endpoint {
+    display: grid !important;
+    grid-template-columns: 13rem 1fr;
+    align-items: center;
+    column-gap: 1.5rem;
+  }
+}
+
+/* the blades already say healthy, only speak up when it isn't */
+.endpoint-header .flex-shrink-0 {
+  display: none;
+}
+
+/* ---------- checks, one braille cell each ---------- */
+
+.endpoint-content {
+  container-type: inline-size;
+}
+/* 50 checks, each half an em wide, so the dots run on without gaps */
+.endpoint-content .gap-0\.5 {
+  gap: 0 !important;
+  font: calc(100cqw / 25) / 1.1 "Iosevka xhos", monospace;
+}
+.endpoint-content .gap-0\.5 > div {
+  height: 1.1em !important;
+  border-radius: 0 !important;
+  background: none !important;
+}
+.endpoint-content .gap-0\.5 > div::before {
+  content: "⣀";
+  color: hsl(var(--muted-foreground) / 0.4);
+}
+.endpoint-content .gap-0\.5 > div:is(.bg-green-500, .bg-green-700)::before {
+  content: "⣿";
+  color: var(--grass);
+}
+.endpoint-content .gap-0\.5 > div:is(.bg-red-500, .bg-red-700)::before {
+  content: "⣤";
+  color: var(--wilt);
+}
+.endpoint-content .gap-0\.5 > .cursor-pointer:hover::before {
+  color: hsl(var(--foreground));
+}
+
+/* ---------- footer ---------- */
+
+footer {
+  border: 0 !important;
+}
+footer #social {
+  display: none;
+}
+footer a {
+  color: inherit !important;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+footer a:hover {
+  color: var(--grass) !important;
+}
+/* refresh and theme pill, moved up from the bottom corner where it covers rows */
+#settings {
+  position: absolute !important;
+  inset: 0.775rem 1rem auto auto !important;
+}
+#settings > div {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#settings .bottom-full {
+  bottom: auto;
+  top: 100%;
+  margin-top: 0.5rem;
+}

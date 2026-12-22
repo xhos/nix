@@ -11,3 +11,13 @@ resource "cloudflare_dns_record" "edge" {
   ttl      = 1 # auto
   proxied  = false
 }
+
+# straight to mizore so the page survives the edge going down
+resource "cloudflare_dns_record" "status" {
+  zone_id = data.cloudflare_zone.main.zone_id
+  name    = "status.xhos.dev"
+  type    = "A"
+  content = oci_core_instance.mizore.public_ip
+  ttl     = 1 # auto
+  proxied = false
+}

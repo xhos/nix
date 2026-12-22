@@ -26,10 +26,13 @@
 
     # chromium prefers tailscale0 over wifi for webrtc, so discord voice packets
     # leave via wlan0 with a tailnet source ip the router can't reply to. masquerade fixes it.
-    networking.firewall = lib.mkIf (config.headless != true) rec {
-      extraCommands = "iptables -t nat -A POSTROUTING -s 100.64.0.0/10 ! -d 100.64.0.0/10 ! -o lo -j MASQUERADE";
-      extraStopCommands = builtins.replaceStrings ["-A POSTROUTING"] ["-D POSTROUTING"] extraCommands + " || true";
-    };
+    networking.firewall = lib.mkMerge [
+      {interfaces.tailscale0.allowedTCPPorts = [9100];}
+      (lib.mkIf (config.headless != true) rec {
+        extraCommands = "iptables -t nat -A POSTROUTING -s 100.64.0.0/10 ! -d 100.64.0.0/10 ! -o lo -j MASQUERADE";
+        extraStopCommands = builtins.replaceStrings ["-A POSTROUTING"] ["-D POSTROUTING"] extraCommands + " || true";
+      })
+    ];
 
     systemd.services.tailscaled-autoconnect = {
       wantedBy = lib.mkForce [];
@@ -41,6 +44,13 @@
       };
     };
     systemd.services.tailscaled.wants = ["tailscaled-autoconnect.service"];
+
+    # scraped by homelab.monitoring
+    services.prometheus.exporters.node = {
+      enable = true;
+      enabledCollectors = ["systemd"];
+      extraFlags = ["--collector.systemd.unit-include=.+[.](service|mount)"];
+    };
 
     # magi binary cache, ahead of the public ones
     nix.settings.substituters = lib.mkBefore [

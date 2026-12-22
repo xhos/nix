@@ -60,7 +60,8 @@ def main():
             ok = False
             if addr and rport:
                 try:
-                    ok = allowed(whois(f"{addr}:{rport}"), owner, tags_ok)
+                    host = f"[{addr}]" if ":" in addr else addr
+                    ok = allowed(whois(f"{host}:{rport}"), owner, tags_ok)
                 except OSError:
                     pass
             self.send_response(204 if ok else 403)

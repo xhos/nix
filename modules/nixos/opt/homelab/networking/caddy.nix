@@ -46,8 +46,13 @@
           # tailnet clients other than the owner and servers (i.e. guests) are
           # refused unless the service opts in. lan and localhost aren't checked
           extraConfig =
-            lib.optionalString (!svc.guest) ''
-              @tailnet remote_ip 100.64.0.0/10
+            # a host with public ports would otherwise serve these to anyone sending the right sni
+            ''
+              @outside not remote_ip private_ranges 100.64.0.0/10
+              abort @outside
+            ''
+            + lib.optionalString (!svc.guest) ''
+              @tailnet remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48
               forward_auth @tailnet 127.0.0.1:${toString gatePort} {
                 uri /?allow=${lib.concatStringsSep "," svc.allowTags}
                 header_up Remote-Addr {remote_host}

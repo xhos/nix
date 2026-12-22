@@ -35,7 +35,7 @@ all running NixOS via custom-built qcow2 images:
 | host   | shape      | specs            | role                                             |
 | ------ | ---------- | ---------------- | ------------------------------------------------ |
 | arashi | A1.Flex    | 2 core ARM, 12GB | public edge: caddy, headscale, tcp/udp relays    |
-| mizore | E2.1.Micro | 1 core x86, 1GB  | unused                                           |
+| mizore | E2.1.Micro | 1 core x86, 1GB  | metrics, alerts, public status page              |
 
 infrastructure is fully declarative via [OpenTofu](https://opentofu.org).
 

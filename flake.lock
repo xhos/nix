@@ -1463,11 +1463,11 @@
       "flake": false,
       "locked": {
         "allRefs": true,
-        "lastModified": 1797901375,
-        "narHash": "sha256-1TIMjBrHdUnETxLrk1l9mbqSDsPKr8ZImszQ0NpFxUY=",
+        "lastModified": 1797905444,
+        "narHash": "sha256-1YQyaOHWlVt4qLyXFfAz1nNLDVAXOFJEZClKQ4ahjm4=",
         "ref": "main",
-        "rev": "8889af36f717363533d23a501393f307268fb366",
-        "revCount": 107,
+        "rev": "4b7fd80b95a95797daa03dfde8a07998f2151dbe",
+        "revCount": 108,
         "type": "git",
         "url": "ssh://git@enrai.ts.xhos.dev:2222/xhos/nix-secrets"
       },
