@@ -58,7 +58,7 @@
         IdentityFile = config.sops.secrets."ssh/mizore".path;
       };
       "arashi" = {
-        HostName = "40.233.119.97";
+        HostName = "140.238.149.64";
         User = "xhos";
         IdentitiesOnly = true;
         IdentityFile = config.sops.secrets."ssh/arashi".path;

@@ -7,11 +7,11 @@
   cfg = config.reality-vpn-client;
 in {
   options.reality-vpn-client = {
-    enable = lib.mkEnableOption "VLESS+Reality client that tunnels all traffic through proxy-1 (for bypassing restrictive networks, e.g. China)";
+    enable = lib.mkEnableOption "VLESS+Reality client that tunnels all traffic through arashi (for bypassing restrictive networks, e.g. China)";
     endpoint = lib.mkOption {
       type = lib.types.str;
-      default = "40.233.109.227";
-      description = "proxy-1 public IP";
+      default = "140.238.149.64";
+      description = "arashi public IP";
     };
   };
 

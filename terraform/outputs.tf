@@ -1,5 +1,5 @@
 output "arashi_ip" {
-  value = oci_core_instance.arashi.public_ip
+  value = oci_core_public_ip.edge.ip_address
 }
 
 output "mizore_ip" {

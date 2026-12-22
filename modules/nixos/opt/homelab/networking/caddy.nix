@@ -61,7 +61,7 @@
     )
     localServices;
 
-  # public services served over plain HTTP (TLS terminated at proxy-1)
+  # public services served over plain HTTP (TLS terminated at arashi)
   mkPublicVhosts =
     lib.mapAttrs' (
       _: svc:

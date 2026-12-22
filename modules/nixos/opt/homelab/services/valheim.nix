@@ -138,7 +138,7 @@ in {
     public = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Forward the game ports from proxy-1";
+      description = "Forward the game ports from arashi";
     };
 
     allowedInterfaces = lib.mkOption {

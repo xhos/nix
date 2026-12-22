@@ -30,13 +30,12 @@ all wallpapers can can be found [here](https://pics.xhos.dev/folder/cmgs64vh4000
 
 ## cloud (OCI free tier)
 
-three instances, all running NixOS via custom-built qcow2 images:
+all running NixOS via custom-built qcow2 images:
 
-| host    | shape      | specs            | role                                                                               |
-| ------- | ---------- | ---------------- | ---------------------------------------------------------------------------------- |
-| arashi  | A1.Flex    | 4 core ARM, 24GB | general purpose                                                                    |
-| mizore  | E2.1.Micro | 1 core x86, 1GB  | unused                                                                             |
-| proxy-1 | E2.1.Micro | 1 core x86, 1GB  | forwards traffic to enrai via [nix-wg-proxy](https://github.com/xhos/nix-wg-proxy) |
+| host   | shape      | specs            | role                                             |
+| ------ | ---------- | ---------------- | ------------------------------------------------ |
+| arashi | A1.Flex    | 2 core ARM, 12GB | public edge: caddy, headscale, tcp/udp relays    |
+| mizore | E2.1.Micro | 1 core x86, 1GB  | unused                                           |
 
 infrastructure is fully declarative via [OpenTofu](https://opentofu.org).
 
@@ -46,7 +45,7 @@ images are built with `nix build` from the flake and uploaded to OCI object stor
 # ARM (arashi)
 nix build .#packages.aarch64-linux.a1-flex-image
 
-# x86 (mizore, proxy-1)
+# x86 (mizore)
 nix build .#packages.x86_64-linux.e2-micro-image
 ```
 

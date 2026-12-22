@@ -1,5 +1,6 @@
 {inputs, ...}: {
   hosts.arashi = {
+    homeUser = null;
     features = with inputs.self.modules.nixos; [tailnet];
 
     nixos = {inputs, ...}: {
@@ -7,14 +8,15 @@
         "${inputs.nixpkgs}/nixos/modules/virtualisation/oci-image.nix"
       ];
 
+      profile = "minimal";
+      homelab.edge.enable = true;
+      homelab.headscale.enable = true;
+      homelab.reality-vpn.enable = true;
+      homelab.web-proxy.enable = true;
+
       networking.hostName = "arashi";
       networking.hostId = "3891dea5";
-
       nixpkgs.hostPlatform = "aarch64-linux";
-
-      profile = "full";
-
-      homelab.enable = true;
 
       users.users.xhos.openssh.authorizedKeys.keyFiles = [./arashi.pub];
 
@@ -24,18 +26,7 @@
         memoryPercent = 25;
       };
 
-      boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
-
       system.stateVersion = "25.11";
-    };
-
-    home = {pkgs, ...}: {
-      headless = true;
-      modules.secrets.enable = true;
-
-      shell = "zsh";
-      prompt = "starship";
-      stylix.base16Scheme = "${pkgs.base16-schemes}/share/themes/tokyo-night-storm.yaml";
     };
   };
 }

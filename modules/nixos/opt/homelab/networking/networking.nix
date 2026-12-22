@@ -25,7 +25,7 @@ in {
         exposed = lib.mkOption {
           type = lib.types.bool;
           default = false;
-          description = "Whether to expose publicly via proxy-1";
+          description = "Whether to expose publicly via arashi";
         };
         guest = lib.mkOption {
           type = lib.types.bool;
@@ -75,7 +75,7 @@ in {
       options = {
         listen = lib.mkOption {
           type = lib.types.port;
-          description = "Public port on proxy-1";
+          description = "Public port on arashi";
         };
         port = lib.mkOption {
           type = lib.types.port;
@@ -88,7 +88,7 @@ in {
       };
     });
     default = {};
-    description = "TCP/UDP ports to forward from proxy-1 to this host";
+    description = "TCP/UDP ports to forward from arashi to this host";
   };
 
   options.homelab.baremetal = {

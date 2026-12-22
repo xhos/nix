@@ -50,7 +50,7 @@
 
         firewall = {
           trustedInterfaces = ["cni0" "flannel.1"];
-          interfaces.tailscale0.allowedTCPPorts = [80 6443]; # proxy-1 -> traefik, kubectl from tailnet
+          interfaces.tailscale0.allowedTCPPorts = [80 6443]; # arashi -> traefik, kubectl from tailnet
           extraCommands = "iptables -A nixos-fw -i lan0 -m iprange --src-range 10.0.0.15-10.0.0.17 -j nixos-fw-accept"; # magi nodes trust each other fully
         };
       };

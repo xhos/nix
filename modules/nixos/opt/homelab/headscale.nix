@@ -15,7 +15,7 @@
 
     homelabHosts =
       lib.filterAttrs (
-        name: cfg: name != "proxy-1" && (cfg.config.homelab.enable or false)
+        name: cfg: name != config.networking.hostName && (cfg.config.homelab.enable or false)
       )
       inputs.self.nixosConfigurations;
 

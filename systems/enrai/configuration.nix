@@ -69,7 +69,7 @@
         assetto-server.instances.srp = {
           enable = true;
           public = true;
-          # friends whose ISP won't do UDP to proxy-1 join over zerotier instead
+          # friends whose ISP won't do UDP to arashi join over zerotier instead
           allowedInterfaces = ["zt*"];
           contentDir = "/storage/assetto/content";
           track = "shutoko_revival_project_094_ptb1";

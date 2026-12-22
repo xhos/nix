@@ -4,8 +4,15 @@ terraform {
       source  = "oracle/oci"
       version = "~> 6.0"
     }
+    cloudflare = {
+      source  = "cloudflare/cloudflare"
+      version = "~> 5.0"
+    }
   }
 }
+
+# token comes from CLOUDFLARE_API_TOKEN
+provider "cloudflare" {}
 
 provider "oci" {
   region = var.region
