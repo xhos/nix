@@ -14,7 +14,6 @@
     secrets.enable = true;
     telegram.enable = true;
     fonts.enable = true;
-    rclone.enable = true;
   };
 
   wm = "hyprland";
