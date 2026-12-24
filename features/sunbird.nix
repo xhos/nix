@@ -7,6 +7,10 @@
   }: let
     site = "https://assets.sunbird.tools";
 
+    soundshare = pkgs.runCommandCC "sunbird-soundshare.so" {buildInputs = [pkgs.libpulseaudio];} ''
+      $CC -Wall -O2 -shared -fPIC ${./sunbird-soundshare.c} -o $out -lpulse
+    '';
+
     # sunbird's launcher self-updates and moves discord between builds on its own, so nix only
     # bootstraps it into ~ and supplies the libraries it expects from a regular distro
     start = pkgs.writeShellScript "sunbird-start" ''
@@ -57,6 +61,7 @@
       conf=''${LIBDISCORD_DATA_DIR:-$data/discord-phoenix}/sunbird/launcher.conf
       [ ! -f "$conf" ] || sed -i 's/^auto_start=true$/auto_start=false/' "$conf"
 
+      export LD_PRELOAD=${soundshare}
       exec "$launcher" "$@"
     '';
 
