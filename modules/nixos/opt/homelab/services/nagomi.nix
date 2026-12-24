@@ -1,9 +1,13 @@
 {
   config,
   lib,
+  pkgs,
   inputs,
   ...
-}: {
+}: let
+  cfg = config.services.nagomi;
+  filesDir = "/var/backup/nagomi";
+in {
   options.homelab.nagomi.enable = lib.mkEnableOption "nagomi finance tracker";
 
   imports = [inputs.nagomi.nixosModules.default];
@@ -43,7 +47,44 @@
     sops.secrets."env/nagomi/monitoring" = {}; # GF_SECURITY_ADMIN_PASSWORD, GF_SECURITY_SECRET_KEY
 
     # loki and grafana keep their stock nixos state dirs
-    persist.dirs = ["/var/lib/nagomi" "/var/lib/loki" "/var/lib/grafana"];
+    persist.dirs = ["/var/lib/nagomi" "/var/lib/loki" "/var/lib/grafana" filesDir];
+
+    # parsed data is in the postgres dump; this holds receipt photos and statement pdfs, copied out
+    # of garage as plain files since its live metadata db is not safe to back up
+    homelab.backup.services.nagomi.paths = [filesDir];
+
+    systemd.tmpfiles.rules = ["d ${filesDir} 0750 nagomi nagomi -"];
+
+    systemd.services.nagomi-files-dump = {
+      description = "Copy nagomi receipts and statements out of object storage";
+      requires = ["nagomi-storage-setup.service"];
+      after = ["nagomi-storage-setup.service"];
+      environment = {
+        RCLONE_CONFIG = "/dev/null";
+        RCLONE_CONFIG_NAGOMI_TYPE = "s3";
+        RCLONE_CONFIG_NAGOMI_PROVIDER = "Other";
+        RCLONE_CONFIG_NAGOMI_ENDPOINT = "http://127.0.0.1:${toString cfg.storage.s3Port}";
+        RCLONE_CONFIG_NAGOMI_REGION = cfg.storage.region;
+      };
+      serviceConfig = {
+        Type = "oneshot";
+        User = "nagomi";
+        Group = "nagomi";
+        UMask = "0027";
+        EnvironmentFile = cfg.secretsFile; # S3_ACCESS_KEY, S3_SECRET_KEY
+      };
+      script = ''
+        set -euo pipefail
+        export RCLONE_CONFIG_NAGOMI_ACCESS_KEY_ID="$S3_ACCESS_KEY"
+        export RCLONE_CONFIG_NAGOMI_SECRET_ACCESS_KEY="$S3_SECRET_KEY"
+        ${lib.getExe pkgs.rclone} sync nagomi:${cfg.storage.bucket} ${filesDir}
+      '';
+    };
+
+    systemd.services.restic-backups-nagomi = {
+      requires = ["nagomi-files-dump.service"];
+      after = ["nagomi-files-dump.service"];
+    };
 
     # homelab wiring — web frontend public, gateway public (API), SMTP forwarded
     homelab.exposedServices.nagomi.port = config.services.nagomi.web.port;
