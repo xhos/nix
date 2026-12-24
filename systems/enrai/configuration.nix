@@ -149,6 +149,8 @@
         };
 
         atuin.enable = true;
+        bentopdf.enable = true;
+        cobalt.enable = true;
         cwa.enable = true;
         cliproxyapi = {
           enable = true;

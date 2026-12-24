@@ -1,0 +1,25 @@
+diff --git a/api/src/processing/services/youtube.js b/api/src/processing/services/youtube.js
+index 8d2f457..7e4a079 100644
+--- a/api/src/processing/services/youtube.js
++++ b/api/src/processing/services/youtube.js
+@@ -63,6 +63,8 @@ const clientsWithNoCipher = [
+ 
+ const videoQualities = [144, 240, 360, 480, 720, 1080, 1440, 2160, 4320];
+ 
++export const resetSession = () => { innertube = undefined };
++
+ const cloneInnertube = async (customFetch, useSession) => {
+     const shouldRefreshPlayer = lastRefreshedAt + PLAYER_REFRESH_PERIOD < new Date();
+ 
+diff --git a/api/src/stream/manage.js b/api/src/stream/manage.js
+index 93e9e65..92f3732 100644
+--- a/api/src/stream/manage.js
++++ b/api/src/stream/manage.js
+@@ -226,6 +226,7 @@ const transplantTunnel = async function (dispatcher) {
+ 
+     try {
+         const handler = await import(`../processing/services/${this.service}.js`);
++        handler.resetSession?.();
+         const response = await handler.default({
+             ...this.originalRequest,
+             dispatcher
