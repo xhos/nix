@@ -1210,11 +1210,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798089546,
-        "narHash": "sha256-FyiCSDXdDT+HLGxxqNOp3/DUUjRI/PQtcXc5LK3NTvE=",
+        "lastModified": 1798180300,
+        "narHash": "sha256-HgZxD+smE3fpRHF7JqELszAnDFGf9s2D/rObrY2HnrM=",
         "owner": "xhos",
         "repo": "nagomi",
-        "rev": "318102369f8500f82ed9df78904dd250902e1927",
+        "rev": "6afe1eafa1a11dfe6fa375c88e74bd84899ba9f3",
         "type": "github"
       },
       "original": {
@@ -1254,11 +1254,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795230923,
-        "narHash": "sha256-xTyrQEqwMVkryYKTFfItLCZdiuea0Soa6yhasL4SyPA=",
+        "lastModified": 1798177401,
+        "narHash": "sha256-wdV50jlZ4e9iHrx3mQrUQjTYqz90GVzyvwlajmn2EOM=",
         "owner": "xhos",
         "repo": "nagomi-core",
-        "rev": "78482cae706aeff41a370e2e453ff1e35f80fb4f",
+        "rev": "3c91f8a4199781f967dde27cd3e58965b05526b7",
         "type": "github"
       },
       "original": {
@@ -1367,11 +1367,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798089205,
-        "narHash": "sha256-M/PdblLopF45sd58H6HRp7uPwSY5Jrin8lRe+vSoIx8=",
+        "lastModified": 1798180031,
+        "narHash": "sha256-ikOzkh8R5VAS3eDE14FuND6MKcQeDd53m8LCz48Xo08=",
         "owner": "xhos",
         "repo": "nagomi-web",
-        "rev": "aeccf7c4aa4dbad1c34f30900333c4769b7db6b4",
+        "rev": "ce72f899a69e288d3578b673c82c1cd27690faef",
         "type": "github"
       },
       "original": {
