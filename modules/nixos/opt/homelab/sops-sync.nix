@@ -11,8 +11,8 @@
     sops-proton-pass-sync = pkgs.fetchFromGitHub {
       owner = "xhos";
       repo = "sops-proton-pass-sync";
-      rev = "076ce0a475514a5751859fa84d37487c343c60f4";
-      hash = "sha256-8P3CC1+KAFNKy38vBgQyqspi9n16zFmQIGPG6kY8RSg=";
+      rev = "1226e3ded162a822df888410fc3f3a23a5a55145";
+      hash = "sha256-jEhlJVsLMtFgYcaUbUMXrgwsOEWgMoNPFlJkfcTg58o=";
     };
   in
     (lib.mkIf config.homelab.sops-sync.enable) {
