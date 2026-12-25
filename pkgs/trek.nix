@@ -8,8 +8,8 @@ in
     src = pkgs.fetchFromGitHub {
       owner = "xhos";
       repo = "trek-with-map-drawing";
-      rev = "a291ef817afd85708e85a5d6475bb9e74008ed9a";
-      hash = "sha256-etiw3tYnoBkTI+fQmrJTOoNOS0IY81OJTBWH0lN5VGY=";
+      rev = "636f437ad5cc2d530dce3944032457f0f50738e4";
+      hash = "sha256-2S8osb+c6wl5x09SekyPmgEINHkgOTIjxLCkp+gSB+Y=";
     };
 
     npmDepsHash = "sha256-/7wAykDQVhV3af6Ua8SngkY6MI8kHLjdVwwotGUMaUw=";
