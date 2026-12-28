@@ -1,16 +1,28 @@
-{config, ...}: {
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}: {
   sops.secrets = {
     "api/kodama/token" = {};
     "api/kodama/ha" = {};
     "api/kodama/telegram" = {};
     "api/kodama/telegram-user-id" = {};
-    "api/kodama/anthropic" = {};
+    "api/kodama/claude" = {}; # claude setup-token, good for a year
   };
   sops.templates = {
+    "kodama.env".restartUnits = ["kodama.service"];
+    "kodama-telegram.env".restartUnits = ["kodama-telegram.service"];
+    "kodama-ha.env".restartUnits = ["kodama-ha.service"];
     "kodama.env".content = ''
       KODAMA_TOKEN=${config.sops.placeholder."api/kodama/token"}
-      ANTHROPIC_API_KEY=${config.sops.placeholder."api/kodama/anthropic"}
+      CLAUDE_CODE_OAUTH_TOKEN=${config.sops.placeholder."api/kodama/claude"}
       HA_TOKEN=${config.sops.placeholder."api/kodama/ha"}
+      SONARR_API_KEY=${config.sops.placeholder."media/api/sonarr"}
+      RADARR_API_KEY=${config.sops.placeholder."media/api/radarr"}
+      PROWLARR_API_KEY=${config.sops.placeholder."media/api/prowlarr"}
+      JELLYFIN_API_KEY=${config.sops.placeholder."media/api/jellyfin"}
     '';
     "kodama-telegram.env".content = ''
       KODAMA_TOKEN=${config.sops.placeholder."api/kodama/token"}
@@ -52,8 +64,8 @@
     };
   };
 
-  # kodama connects to HA's mcp once at startup and never retries, so wait for HA to listen
   systemd.services.kodama = {
+    path = [inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code];
     after = ["home-assistant.service"];
     wants = ["home-assistant.service"];
     preStart = "for i in $(seq 120); do (exec 3<>/dev/tcp/127.0.0.1/8123) 2>/dev/null && exit 0; sleep 1; done";

@@ -1124,11 +1124,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796794940,
-        "narHash": "sha256-jute7si/TutnNmWZm/FRk1fRXYYkD4Z9C0lCkI4T+1Q=",
+        "lastModified": 1798430449,
+        "narHash": "sha256-MKacQUTCrBINgoaAt2SLN6Zbs5K+tPNCxShe2wjzpZY=",
         "ref": "main",
-        "rev": "ce523420399504b45276d8303677489632a0dc81",
-        "revCount": 89,
+        "rev": "8a4975153f867b0ad05d220b04b6b980f3472520",
+        "revCount": 104,
         "type": "git",
         "url": "ssh://git@enrai.ts.xhos.dev:2222/xhos/kodama"
       },
@@ -1463,11 +1463,11 @@
       "flake": false,
       "locked": {
         "allRefs": true,
-        "lastModified": 1797905444,
-        "narHash": "sha256-1YQyaOHWlVt4qLyXFfAz1nNLDVAXOFJEZClKQ4ahjm4=",
+        "lastModified": 1798429072,
+        "narHash": "sha256-hPCCxIptkhMr4Klt6CPSw9mag0tUKUT5vVU/4wgL6N8=",
         "ref": "main",
-        "rev": "4b7fd80b95a95797daa03dfde8a07998f2151dbe",
-        "revCount": 108,
+        "rev": "12f84eddfc4e40c55738c62804722e60ac7f03e4",
+        "revCount": 109,
         "type": "git",
         "url": "ssh://git@enrai.ts.xhos.dev:2222/xhos/nix-secrets"
       },
@@ -2307,11 +2307,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1790636152,
-        "narHash": "sha256-tjXpxQ5mHPVECqw66TG/JeQXqDo6Q2G4ypSBQXvP2vQ=",
+        "lastModified": 1798358802,
+        "narHash": "sha256-t8aF6fSxBPL36xzmwzWcOPescCbvIDZDrnoAdLLkO2Y=",
         "owner": "xhos",
         "repo": "wled-album-sync",
-        "rev": "7af1f80155a4f4ccd3f1d81cfe9f7e564af37757",
+        "rev": "10d6cf84b84165eb363d861d083b24e567906b0b",
         "type": "github"
       },
       "original": {

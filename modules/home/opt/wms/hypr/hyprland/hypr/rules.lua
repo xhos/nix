@@ -80,6 +80,12 @@ hl.window_rule({ match = { title = "^(Picture-in-Picture)$" }, float = true, pin
 -- make web apps tile properly
 hl.window_rule({ match = { class = "web-app" }, tile = true })
 
+hl.window_rule({
+  match        = { workspace = "s[true]" },
+  border_size  = 2,
+  border_color = "rgba(ffffffcc) rgba(ffffff66)",
+})
+
 --------------------------------------------------------------------------
 -- idle inhibit
 --------------------------------------------------------------------------

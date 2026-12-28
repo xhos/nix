@@ -11,7 +11,8 @@
 
     services.wled-album-sync = {
       enable = true;
-      wledUrl = "http://10.0.0.32";
+      wledUrls = ["http://10.0.0.32" "http://10.0.0.132" "http://10.0.0.133"];
+      ledfxUrls = ["http://vyverne.ts.xhos.dev:8888" "http://averne.ts.xhos.dev:8888"];
       port = 9123;
 
       homeAssistant = {

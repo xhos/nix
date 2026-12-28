@@ -13,6 +13,7 @@
         ./hardware-configuration.nix
         ./disko.nix
         ./kodama.nix
+        ./edge-forward.nix
       ];
 
       users.users.root.initialHashedPassword = "$y$j9T$iDTgP1si33HTwRpAPY2r1/$y1LJRFAgrqAgXhCH/Y/pvYu.X0snt306UZmoGksWhR4";
@@ -164,6 +165,7 @@
         glance.enable = true;
         immich.enable = true;
         nagomi.enable = true;
+        rustdesk.enable = true;
         syncthing.enable = true;
         trek.enable = true;
         wakapi.enable = true;

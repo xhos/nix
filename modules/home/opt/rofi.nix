@@ -20,6 +20,7 @@
             "  Reboot"
           )
           if command -v reboot-averne >/dev/null; then options+=("  Reboot to averne"); fi
+          if command -v reboot-windows >/dev/null; then options+=("  Reboot to Windows"); fi
           options+=("  Shutdown")
 
           chosen=$(printf '%s\n' "''${options[@]}" \
@@ -32,6 +33,7 @@
             Logout)    exec hyprctl dispatch 'hl.dsp.exit()' ;;
             Reboot)    exec systemctl reboot ;;
             averne)    exec reboot-averne ;;
+            Windows)   exec reboot-windows ;;
             Shutdown)  exec systemctl poweroff ;;
           esac
         '';

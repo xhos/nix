@@ -1,6 +1,6 @@
 {inputs, ...}: {
   hosts.vyverne = {
-    features = with inputs.self.modules.nixos; [tailnet kodama desktop games assetto-corsa beammp clips kdeconnect obs sunshine sunbird ledfx reboot-averne];
+    features = with inputs.self.modules.nixos; [tailnet kodama desktop games assetto-corsa beammp clips kdeconnect obs sunshine sunbird ledfx reboot-averne reboot-windows];
 
     nixos = {
       inputs,
@@ -80,6 +80,8 @@
         })
       ];
 
+      networking.firewall.interfaces.tailscale0.allowedTCPPorts = [10300];
+
       # ── kodama agent ──────────────────────────────────────────────────────
       sops.secrets."api/kodama/token" = {};
       sops.templates."kodama-agent.env" = {
@@ -119,7 +121,7 @@
 
       home.packages = with pkgs; [
         teams-for-linux
-        rustdesk
+        rustdesk-flutter
         whspr
       ];
     };

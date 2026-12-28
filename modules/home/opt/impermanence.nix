@@ -28,7 +28,11 @@ in {
       PATH=$PATH:/run/wrappers/bin
     '';
 
-    systemd.user.tmpfiles.rules = ["e %h/.cache/nix/eval-cache-v6 - - - 14d"];
+    systemd.user.tmpfiles.rules = [
+      "e %h/.cache/nix/eval-cache-v6 - - - 14d"
+      "r! %h/.cache/spotify/Singleton*"
+      "r! %h/.config/*/Singleton*"
+    ];
 
     home.persistence.${osConfig.impermanence.userPath or "/persist"} = lib.mkIf config.impermanence.enable (lib.mkMerge [
       {

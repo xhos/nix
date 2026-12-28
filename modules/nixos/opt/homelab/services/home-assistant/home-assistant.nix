@@ -28,6 +28,95 @@
       yandexStationId = "media_player.${yandexBase}";
       thermostat = "climate.thermostat";
       wakeTemp = 23;
+
+      strips = [
+        {
+          id = "living_room_shelf";
+          name = "Shelf";
+        }
+        {
+          id = "bedroom";
+          name = "Bedroom";
+        }
+        {
+          id = "kitchen_bar";
+          name = "Bar";
+        }
+      ];
+
+      tile = entity: extra:
+        {
+          type = "tile";
+          inherit entity;
+        }
+        // extra;
+      feature = type: {inherit type;};
+      wide = {grid_options.columns = "full";};
+      section = heading: icon: cards: {
+        type = "grid";
+        cards =
+          [
+            {
+              type = "heading";
+              inherit heading icon;
+            }
+          ]
+          ++ cards;
+      };
+      sections = title: path: icon: sections: {
+        inherit title path icon sections;
+        type = "sections";
+        max_columns = 3;
+      };
+      graph = entity: name: color:
+        tile entity (wide
+          // {
+            inherit name color;
+            features = [
+              {
+                type = "trend-graph";
+                hours_to_show = 24;
+              }
+            ];
+          });
+      slider = entity: name:
+        tile entity (wide
+          // {
+            inherit name;
+            features = [
+              {
+                type = "numeric-input";
+                style = "slider";
+              }
+            ];
+            features_position = "inline";
+          });
+      dropdown = entity: name:
+        tile entity (wide
+          // {
+            inherit name;
+            features = [(feature "select-options")];
+            features_position = "inline";
+          });
+      dimmer = {
+        id,
+        name,
+      }:
+        tile "light.${id}" (wide
+          // {
+            inherit name;
+            icon = "mdi:led-strip-variant";
+            tap_action.action = "toggle";
+            icon_tap_action.action = "toggle";
+            features = [(feature "light-brightness")];
+            features_position = "inline";
+          });
+      station =
+        {
+          type = "media-control";
+          entity = yandexStationId;
+        }
+        // wide;
     in {
       enable = true;
       extraComponents = [
@@ -39,6 +128,7 @@
         "google_translate"
         "mcp_server"
         "ollama"
+        "wyoming"
         "ecobee"
       ];
       customComponents = [
@@ -57,273 +147,147 @@
       lovelaceConfig = {
         title = "Home";
         views = [
-          {
-            title = "Home";
-            path = "home";
-            icon = "mdi:home";
-            cards = [
-              {
-                type = "thermostat";
-                entity = thermostat;
-              }
-              {
-                type = "entities";
-                title = "Quick controls";
-                entities = [
-                  {
-                    entity = "switch.pc_power";
-                    name = "PC";
-                  }
-                  {
-                    entity = "light.wled";
-                    name = "WLED";
-                  }
-                  {
-                    entity = "switch.wled_album_sync";
+          ((sections "Home" "home" "mdi:home" [
+              (section "Lights" "mdi:lightbulb-group" (map dimmer strips
+                ++ [
+                  (tile "light.all_lights" {
+                    name = "All lights";
+                    tap_action.action = "toggle";
+                  })
+                  (tile "switch.wled_album_sync" {
                     name = "Album sync";
+                    tap_action.action = "toggle";
+                  })
+                ]))
+              (section "Climate" "mdi:thermostat" [
+                (tile thermostat (wide
+                  // {
+                    name = "Thermostat";
+                    features = [(feature "target-temperature") (feature "climate-hvac-modes")];
+                  }))
+                (graph "sensor.thermostat_current_temperature" "Temperature" "orange")
+                (tile "sensor.thermostat_current_humidity" {name = "Humidity";})
+                (tile "sensor.wake_time" {name = "Wake up";})
+              ])
+              (section "Media" "mdi:speaker" [
+                station
+                (tile "switch.pc_power" (wide
+                  // {
+                    name = "PC";
+                    icon = "mdi:desktop-tower";
+                    features = [(feature "toggle")];
+                    features_position = "inline";
+                  }))
+              ])
+              (section "Weather" "mdi:weather-partly-cloudy" [
+                ({
+                    type = "weather-forecast";
+                    entity = "weather.forecast_home";
+                    forecast_type = "daily";
                   }
-                ];
-              }
-              {
-                type = "media-control";
-                entity = yandexStationId;
-              }
-              {
-                type = "weather-forecast";
-                entity = "weather.forecast_home";
-                forecast_type = "daily";
-              }
-              {
-                type = "todo-list";
-                entity = "todo.shopping_list";
-              }
-              {
-                type = "entities";
-                title = "Presence";
-                entities = [
-                  "person.mark"
-                  "device_tracker.pixel_9_pro"
-                  "sensor.pixel_9_pro_battery_level"
-                  "sensor.pixel_9_pro_next_alarm"
-                ];
-              }
-            ];
-          }
-          {
-            title = "Climate";
-            path = "climate";
-            icon = "mdi:thermostat";
-            cards = [
-              {
-                type = "thermostat";
-                entity = thermostat;
-              }
-              {
-                type = "entities";
-                title = "Thermostat";
-                entities = [
-                  "sensor.thermostat_current_temperature"
-                  "sensor.thermostat_current_humidity"
-                  "select.thermostat_current_mode"
-                  "select.thermostat_temperature_display_units"
-                  "button.thermostat_clear_hold"
-                  "button.thermostat_identify"
-                  "sensor.wake_time"
-                  "sensor.wake_preheat_start"
-                ];
-              }
-              {
-                type = "history-graph";
-                title = "Last 24h";
-                hours_to_show = 24;
-                entities = [
-                  "sensor.thermostat_current_temperature"
-                  "sensor.thermostat_current_humidity"
-                ];
-              }
-            ];
-          }
-          {
-            title = "Lights";
-            path = "lights";
-            icon = "mdi:led-strip-variant";
-            cards = [
-              {
-                type = "light";
-                entity = "light.wled";
-              }
-              {
-                type = "entities";
-                title = "Effect";
-                entities = [
-                  "select.wled_preset"
-                  "select.wled_playlist"
-                  "select.wled_color_palette"
-                  "number.wled_speed"
-                  "number.wled_intensity"
-                ];
-              }
-              {
-                type = "entities";
-                title = "Switches";
-                entities = [
-                  "switch.wled_album_sync"
-                  "switch.wled_nightlight"
-                  "switch.wled_sync_send"
-                  "switch.wled_sync_receive"
-                  "switch.wled_reverse"
-                  "switch.bedroom_wled_freeze"
-                  "select.wled_live_override"
-                ];
-              }
-            ];
-          }
-          {
-            title = "Media";
-            path = "media";
-            icon = "mdi:speaker";
-            cards = [
-              {
-                type = "media-control";
-                entity = yandexStationId;
-              }
-              {
-                type = "entities";
-                title = "Station";
-                entities = [
-                  "select.${yandexBase}_equalizer"
-                  "conversation.yandex_station_max_alisa"
-                  "tts.google_translate_en_com"
-                ];
-              }
-              {
-                type = "picture-entity";
-                entity = "camera.${yandexBase}_lyrics";
-                camera_view = "auto";
-                show_name = false;
-                show_state = false;
-              }
-              {
-                type = "calendar";
-                title = "Alarms";
-                entities = ["calendar.${yandexBase}_calendar"];
-              }
-            ];
-          }
-          {
-            title = "Phone";
-            path = "phone";
-            icon = "mdi:cellphone";
-            cards = [
-              {
-                type = "map";
-                hours_to_show = 24;
-                entities = [
-                  "person.mark"
-                  "device_tracker.pixel_9_pro"
-                ];
-              }
-              {
-                type = "entities";
-                title = "Battery";
-                entities = [
-                  "sensor.pixel_9_pro_battery_level"
-                  "sensor.pixel_9_pro_battery_state"
-                  "binary_sensor.pixel_9_pro_is_charging"
-                  "sensor.pixel_9_pro_charger_type"
-                  "sensor.pixel_9_pro_battery_health"
-                  "sensor.pixel_9_pro_battery_temperature"
-                  "sensor.pixel_9_pro_remaining_charge_time"
-                ];
-              }
-              {
-                type = "entities";
-                title = "Network";
-                entities = [
-                  "sensor.pixel_9_pro_wi_fi_connection"
-                  "sensor.pixel_9_pro_wi_fi_signal_strength"
-                  "sensor.pixel_9_pro_network_type"
-                  "sensor.pixel_9_pro_public_ip_address"
-                  "binary_sensor.pixel_9_pro_hotspot_state"
-                ];
-              }
-              {
-                type = "entities";
-                title = "State";
-                entities = [
-                  "sensor.pixel_9_pro_geocoded_location"
-                  "sensor.pixel_9_pro_next_alarm"
-                  "sensor.pixel_9_pro_last_used_app"
-                  "binary_sensor.pixel_9_pro_device_locked"
-                  "binary_sensor.pixel_9_pro_interactive"
-                  "binary_sensor.pixel_9_pro_doze_mode"
-                  "binary_sensor.pixel_9_pro_power_save"
-                  "sensor.pixel_9_pro_ringer_mode"
-                ];
-              }
-              {
-                type = "entities";
-                title = "Health";
-                entities = [
-                  "sensor.pixel_9_pro_daily_steps"
-                  "sensor.pixel_9_pro_daily_distance"
-                  "sensor.pixel_9_pro_sleep_duration"
-                  "sensor.pixel_9_pro_heart_rate"
-                  "sensor.pixel_9_pro_resting_heart_rate"
-                  "sensor.pixel_9_pro_total_calories_burned"
-                ];
-              }
-            ];
-          }
-          {
-            title = "System";
-            path = "system";
-            icon = "mdi:server";
-            cards = [
-              {
-                type = "entities";
-                title = "Backups";
-                entities = [
-                  "sensor.backup_backup_manager_state"
-                  "sensor.backup_next_scheduled_automatic_backup"
-                  "sensor.backup_last_successful_automatic_backup"
-                  "sensor.backup_last_attempted_automatic_backup"
-                ];
-              }
-              {
-                type = "entities";
-                title = "WLED diagnostics";
-                entities = [
-                  "update.wled_firmware"
-                  "sensor.wled_ip"
-                  "sensor.wled_uptime"
-                  "sensor.wled_free_memory"
-                  "sensor.wled_led_count"
-                  "sensor.wled_estimated_current"
-                  "sensor.wled_max_current"
-                  "sensor.wled_wi_fi_signal"
-                  "sensor.wled_wi_fi_rssi"
-                  "sensor.wled_wi_fi_channel"
-                  "button.wled_restart"
-                ];
-              }
-              {
-                type = "entities";
-                title = "Sun";
-                entities = [
-                  "sun.sun"
-                  "sensor.sun_next_dawn"
-                  "sensor.sun_next_rising"
-                  "sensor.sun_next_noon"
-                  "sensor.sun_next_setting"
-                  "sensor.sun_next_dusk"
-                  "sensor.sun_next_midnight"
-                  "sensor.sun_solar_elevation"
-                  "sensor.sun_solar_azimuth"
-                ];
-              }
-            ];
-          }
+                  // wide)
+              ])
+            ])
+            // {
+              badges = [
+                {
+                  type = "entity";
+                  entity = "person.mark";
+                }
+                {
+                  type = "entity";
+                  entity = "sensor.pixel_9_pro_battery_level";
+                }
+                {
+                  type = "entity";
+                  entity = "sensor.pixel_9_pro_next_alarm";
+                  icon = "mdi:alarm";
+                }
+              ];
+            })
+          (sections "Lights" "lights" "mdi:led-strip-variant" (map (strip:
+            section strip.name "mdi:led-strip-variant" [
+              (tile "light.${strip.id}" (wide
+                // {
+                  inherit (strip) name;
+                  tap_action.action = "toggle";
+                  features = [(feature "light-brightness") (feature "light-color") (feature "light-color-favorites")];
+                }))
+              (dropdown "select.${strip.id}_preset" "Preset")
+              (dropdown "select.${strip.id}_color_palette" "Palette")
+              (slider "number.${strip.id}_speed" "Speed")
+              (slider "number.${strip.id}_intensity" "Intensity")
+              (tile "switch.${strip.id}_nightlight" {name = "Nightlight";})
+              (tile "switch.${strip.id}_reverse" {name = "Reverse";})
+              (tile "switch.${strip.id}_sync_send" {name = "Sync send";})
+              (tile "switch.${strip.id}_sync_receive" {name = "Sync receive";})
+              (dropdown "select.${strip.id}_live_override" "LedFx override")
+            ])
+          strips))
+          (sections "Climate" "climate" "mdi:thermostat" [
+            (section "Thermostat" "mdi:thermostat" [
+              ({
+                  type = "thermostat";
+                  entity = thermostat;
+                  features = [(feature "climate-hvac-modes")];
+                }
+                // wide)
+              (tile "button.thermostat_clear_hold" (wide // {name = "Clear hold";}))
+            ])
+            (section "Last 24 hours" "mdi:chart-line" [
+              (graph "sensor.thermostat_current_temperature" "Temperature" "orange")
+              (graph "sensor.thermostat_current_humidity" "Humidity" "blue")
+            ])
+            (section "Morning" "mdi:weather-sunset-up" [
+              (tile "sensor.wake_time" {name = "Wake up";})
+              (tile "sensor.wake_preheat_start" {name = "Preheat";})
+            ])
+          ])
+          (sections "Phone" "phone" "mdi:cellphone" [
+            (section "Location" "mdi:map-marker" [
+              ({
+                  type = "map";
+                  hours_to_show = 24;
+                  entities = ["person.mark"];
+                }
+                // wide)
+              (tile "sensor.pixel_9_pro_geocoded_location" (wide // {name = "Address";}))
+            ])
+            (section "Phone" "mdi:cellphone" [
+              (graph "sensor.pixel_9_pro_battery_level" "Battery" "green")
+              (tile "sensor.pixel_9_pro_battery_state" {name = "Charging";})
+              (tile "sensor.pixel_9_pro_remaining_charge_time" {name = "Time to full";})
+              (tile "sensor.pixel_9_pro_battery_temperature" {name = "Battery temp";})
+              (tile "sensor.pixel_9_pro_battery_health" {name = "Battery health";})
+              (tile "sensor.pixel_9_pro_wi_fi_connection" {name = "Wi-Fi";})
+              (tile "sensor.pixel_9_pro_network_type" {name = "Network";})
+              (tile "sensor.pixel_9_pro_ringer_mode" {name = "Ringer";})
+              (tile "sensor.pixel_9_pro_next_alarm" {name = "Next alarm";})
+            ])
+            (section "Health" "mdi:heart-pulse" [
+              (graph "sensor.pixel_9_pro_heart_rate" "Heart rate" "red")
+              (tile "sensor.pixel_9_pro_daily_steps" {name = "Steps";})
+              (tile "sensor.pixel_9_pro_daily_distance" {name = "Distance";})
+              (tile "sensor.pixel_9_pro_sleep_duration" {name = "Sleep";})
+              (tile "sensor.pixel_9_pro_resting_heart_rate" {name = "Resting HR";})
+              (tile "sensor.pixel_9_pro_active_calories_burned" (wide // {name = "Active calories";}))
+            ])
+          ])
+          (sections "System" "system" "mdi:server" ([
+              (section "Backups" "mdi:backup-restore" [
+                (tile "sensor.backup_backup_manager_state" (wide // {name = "Status";}))
+                (tile "sensor.backup_last_successful_automatic_backup" {name = "Last backup";})
+                (tile "sensor.backup_next_scheduled_automatic_backup" {name = "Next backup";})
+              ])
+            ]
+            ++ map (strip:
+              section strip.name "mdi:led-strip-variant" [
+                (tile "update.${strip.id}_firmware" (wide // {name = "Firmware";}))
+                (tile "sensor.${strip.id}_estimated_current" {name = "Current";})
+                (tile "sensor.${strip.id}_ip" {name = "IP";})
+                (tile "button.${strip.id}_restart" (wide // {name = "Restart";}))
+              ])
+            strips))
           {
             title = "All";
             path = "all";
@@ -361,6 +325,15 @@
           } -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p 22 xhos@10.0.0.11 sudo shutdown -h now";
         };
 
+        light = [
+          {
+            platform = "group";
+            name = "All lights";
+            unique_id = "all_lights";
+            entities = map (strip: "light.${strip.id}") strips;
+          }
+        ];
+
         switch = [
           {
             platform = "rest";
@@ -386,6 +359,21 @@
         ];
 
         template = [
+          {
+            device_tracker = [
+              (let
+                tracker = attr: ''
+                  {% set at_home = is_state('sensor.pixel_9_pro_wi_fi_connection', 'aer') %}
+                  {{ state_attr('zone.home' if at_home else 'device_tracker.pixel_9_pro', '${attr}') }}
+                '';
+              in {
+                name = "Pixel presence";
+                unique_id = "pixel_presence";
+                latitude = tracker "latitude";
+                longitude = tracker "longitude";
+              })
+            ];
+          }
           {
             sensor = [
               {
@@ -543,7 +531,7 @@
             action = [
               {
                 service = "light.toggle";
-                target.entity_id = "light.wled";
+                target.entity_id = "light.all_lights";
               }
             ];
             mode = "single";
