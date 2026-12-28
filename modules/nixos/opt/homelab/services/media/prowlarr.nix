@@ -106,11 +106,20 @@
             fields.definitionFile = "eztv";
             tags = ["FlareSolverr"];
           };
+          "The Pirate Bay" = {
+            indexerName = "The Pirate Bay";
+            implementation = "Cardigann";
+            appProfileId = "Standard";
+            fields.definitionFile = "thepiratebay";
+          };
           "1337x" = {
             indexerName = "1337x";
             implementation = "Cardigann";
             appProfileId = "Standard";
-            fields.definitionFile = "1337x";
+            fields = {
+              definitionFile = "1337x";
+              sort = 0; # seeders
+            };
             tags = ["FlareSolverr"];
           };
           "RuTracker.org" = {

@@ -13,6 +13,7 @@
     # shared media directory
     systemd.tmpfiles.rules = [
       "d /media 0775 root media -"
+      "d /media/recycle 0775 root media -"
     ];
 
     # declarr global config

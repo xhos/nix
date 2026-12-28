@@ -62,6 +62,13 @@
           passwordConfirmation = secret "password/radarr";
         };
 
+        config.mediamanagement = {
+          autoUnmonitorPreviouslyDownloadedMovies = true;
+          recycleBin = "/media/recycle";
+          recycleBinCleanupDays = 7;
+          downloadPropersAndRepacks = "doNotPrefer";
+        };
+
         regexPatterns = {
           "Russian Subs" = "(?i)\\b(rus(sian)?[\\s._-]?sub|sub[\\s._-]?rus)\\b";
         };

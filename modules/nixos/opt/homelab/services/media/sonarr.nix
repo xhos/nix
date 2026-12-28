@@ -66,6 +66,13 @@
           passwordConfirmation = secret "password/sonarr";
         };
 
+        config.mediamanagement = {
+          autoUnmonitorPreviouslyDownloadedEpisodes = true;
+          recycleBin = "/media/recycle";
+          recycleBinCleanupDays = 7;
+          downloadPropersAndRepacks = "doNotPrefer";
+        };
+
         regexPatterns = {
           "Russian Subs" = "(?i)\\b(anilib|rus(sian)?)\\b";
           "Anime Raws" = "(?i)\\b(raw|raws)\\b";
