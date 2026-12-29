@@ -2,11 +2,15 @@
 pkgs.writeShellApplication {
   name = "whspr";
   runtimeInputs = with pkgs; [
-    whisper-ctranslate2
+    whisper-cpp-vulkan
     sox
     wl-clipboard
     coreutils
   ];
+  runtimeEnv.MODEL = pkgs.fetchurl {
+    url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-q5_0.bin";
+    hash = "sha256-11eV7P8/g7X6qJ0ZAGBK2MeAq9Vzn65AbeGfI+zZitE=";
+  };
   text = ''
     #!/usr/bin/env bash
     set -euo pipefail
@@ -26,10 +30,8 @@ pkgs.writeShellApplication {
       notify-send "whisper" "transcribing..." -t 1500
       touch "$TRN_FLAG"
 
-      whisper-ctranslate2 "$AUDIO" \
-        --model large-v3 \
-        --device cuda --compute_type float16 \
-        --output_format txt --output_dir "$DIR"
+      whisper-cli --model "$MODEL" --file "$AUDIO" --language auto \
+        --output-txt --output-file "$DIR/recording"
 
       if [[ -s "$TEXT" ]]; then
         wl-copy < "$TEXT"

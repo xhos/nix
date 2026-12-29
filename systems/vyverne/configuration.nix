@@ -71,15 +71,6 @@
       '';
       environment.systemPackages = [pkgs.v4l-utils];
 
-      nixpkgs.overlays = [
-        (final: prev: {
-          ctranslate2 = prev.ctranslate2.override {
-            withCUDA = true;
-            withCuDNN = true;
-          };
-        })
-      ];
-
       networking.firewall.interfaces.tailscale0.allowedTCPPorts = [10300];
 
       # ── kodama agent ──────────────────────────────────────────────────────
@@ -102,14 +93,14 @@
     home = {pkgs, ...}: {
       imports = [./desk-home.nix];
 
-      games.smokeapi = {
-        appIds = [
-          2161700 # Persona 3 Reload
-          255710 # Cities: Skylines (native)
-          949230 # Cities: Skylines II
-        ];
-        additionalLibraryPaths = ["/games/SteamLibrary"];
-      };
+      # games.smokeapi = {
+      #   appIds = [
+      #     2161700 # Persona 3 Reload
+      #     255710 # Cities: Skylines (native)
+      #     949230 # Cities: Skylines II
+      #   ];
+      #   additionalLibraryPaths = ["/games/SteamLibrary"];
+      # };
 
       # modules.wallpaperEngine = {
       #   enable = true;

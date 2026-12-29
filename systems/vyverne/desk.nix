@@ -1,7 +1,7 @@
 {config, ...}: {
   audio.enable = true;
   bluetooth.enable = true;
-  nvidia.enable = true;
+  amd.enable = true;
   impermanence.enable = true;
   bootvine.enable = true;
 
@@ -77,7 +77,10 @@
     "monitor.alsa.rules" = [
       {
         matches = [
-          {"device.name" = "alsa_card.pci-0000_02_00.1";} # HDA NVidia
+          {
+            "device.name" = "~alsa_card.pci-.*";
+            "device.vendor.id" = "0x1002"; # HDMI audio on the GPU
+          }
           {"device.name" = "alsa_card.pci-0000_00_1f.3";} # HDA Intel PCH
           {"device.name" = "~alsa_card.usb-Sony_Interactive_Entertainment_DualSense.*";}
         ];

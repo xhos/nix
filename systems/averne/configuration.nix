@@ -19,9 +19,6 @@
       networking.hostName = "averne";
       system.stateVersion = "27.05";
 
-      nvidia.cuda = false;
-      hardware.nvidia.open = lib.mkForce true;
-
       bootloader.systemd-boot.enable = true;
       boot.loader.systemd-boot.configurationLimit = 5;
       boot.loader.efi.canTouchEfiVariables = lib.mkForce false;

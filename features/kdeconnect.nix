@@ -1,21 +1,12 @@
 {
-  flake.modules.nixos.kdeconnect = {
-    programs.kdeconnect.enable = true;
+  flake.modules.nixos.kdeconnect = {pkgs, ...}: {
+    programs.kdeconnect = {
+      enable = true;
+      package = pkgs.valent; # starts itself through xdg autostart
+    };
   };
 
   flake.modules.homeManager.kdeconnect = {
-    config,
-    lib,
-    pkgs,
-    ...
-  }: {
-    services.kdeconnect = {
-      enable = true;
-      package = pkgs.valent;
-    };
-
-    hyprland.execOnce =
-      lib.mkIf (config.wm == "hyprland")
-      ["${lib.getExe pkgs.valent} --gapplication-service"];
+    persist.dirs = [".config/valent" ".cache/valent"];
   };
 }

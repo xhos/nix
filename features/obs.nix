@@ -2,7 +2,6 @@
   flake.modules.homeManager.obs = {
     config,
     lib,
-    osConfig,
     pkgs,
     ...
   }: let
@@ -53,9 +52,7 @@
         AdvOut = {
           RecFilePath = "${config.home.homeDirectory}/Videos/obs";
           RecFormat2 = "hybrid_mp4";
-          # hidden from the ui, but the _tex encoder's gl-cuda path stalls the renderer
-          # so badly here that replay saves never complete
-          RecEncoder = "obs_nvenc_h264_soft";
+          RecEncoder = "ffmpeg_vaapi_tex";
           AudioEncoder = "libfdk_aac";
           RecAudioEncoder = "libfdk_aac";
         };
@@ -73,19 +70,9 @@
       rate_control = "CBR";
       bitrate = 12000;
       keyint_sec = 2;
-      preset = "p3";
-      tune = "ll";
-      multipass = "disabled";
-      lookahead = false;
-      adaptive_quantization = false;
     });
-
   in {
-    programs.obs-studio = {
-      enable = true;
-      # nvenc needs libnvidia-encode, which the default build can't find
-      package = lib.mkIf (osConfig.nvidia.enable or false) (pkgs.obs-studio.override {cudaSupport = true;});
-    };
+    programs.obs-studio.enable = true;
 
     persist.dirs = [".config/obs-studio"];
 
