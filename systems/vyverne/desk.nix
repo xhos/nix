@@ -79,7 +79,7 @@
         matches = [
           {
             "device.name" = "~alsa_card.pci-.*";
-            "device.vendor.id" = "0x1002"; # HDMI audio on the GPU
+            "device.vendor.id" = "0x1002"; # HDA AMD
           }
           {"device.name" = "alsa_card.pci-0000_00_1f.3";} # HDA Intel PCH
           {"device.name" = "~alsa_card.usb-Sony_Interactive_Entertainment_DualSense.*";}

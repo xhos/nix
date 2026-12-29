@@ -47,6 +47,7 @@ in {
             ".copilot"
             ".config/gh"
             ".codex"
+            ".grok"
 
             # --- state ---
             ".local/state/lazygit"

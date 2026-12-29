@@ -1,6 +1,6 @@
 {inputs, ...}: {
   hosts.vyverne = {
-    features = with inputs.self.modules.nixos; [tailnet kodama desktop games assetto-corsa beammp clips kdeconnect obs sunshine sunbird ledfx reboot-averne reboot-windows];
+    features = with inputs.self.modules.nixos; [tailnet kodama desktop games assetto-corsa beammp clips blender unity kdeconnect obs sunshine sunbird ledfx reboot-averne reboot-windows];
 
     nixos = {
       inputs,

@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797907545,
-        "narHash": "sha256-8TaCf+OkXwcNY9gMua1nEk4BUzv2b7dxVAMiDP4nL1g=",
+        "lastModified": 1798574376,
+        "narHash": "sha256-7xIeWYCTwwV1eOiQ41xHDjrhoy7S+MTcadU2T3s/JzI=",
         "ref": "main",
-        "rev": "341a5e888a4ca2be505aea5205df4346e0939fce",
-        "revCount": 41,
+        "rev": "39c65085149fc6963872cc8bddc3bf15d80bc045",
+        "revCount": 44,
         "type": "git",
         "url": "ssh://git@enrai.ts.xhos.dev:2222/xhos/aard"
       },
@@ -1124,11 +1124,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798430449,
-        "narHash": "sha256-MKacQUTCrBINgoaAt2SLN6Zbs5K+tPNCxShe2wjzpZY=",
+        "lastModified": 1798536684,
+        "narHash": "sha256-uwm6/c9SKnClj4ysbNZUr6/qMVoaD57XWT/yLAaOQXA=",
         "ref": "main",
-        "rev": "8a4975153f867b0ad05d220b04b6b980f3472520",
-        "revCount": 104,
+        "rev": "e63e44c9a2e46ba27fad42a934f15aca04ab7349",
+        "revCount": 137,
         "type": "git",
         "url": "ssh://git@enrai.ts.xhos.dev:2222/xhos/kodama"
       },

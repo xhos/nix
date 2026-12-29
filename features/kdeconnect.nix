@@ -2,7 +2,7 @@
   flake.modules.nixos.kdeconnect = {pkgs, ...}: {
     programs.kdeconnect = {
       enable = true;
-      package = pkgs.valent; # starts itself through xdg autostart
+      package = pkgs.valent;
     };
   };
 
