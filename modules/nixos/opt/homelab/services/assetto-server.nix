@@ -59,6 +59,12 @@
         description = "Car model -> number of player slots";
       };
 
+      picksFile = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "File with one car model per line that replaces playerCars when it exists; changing it restarts the server";
+      };
+
       trafficCars = lib.mkOption {
         type = lib.types.attrsOf lib.types.ints.positive;
         default = {};
@@ -135,118 +141,98 @@
   };
 
   enabled = lib.filterAttrs (_: i: i.enable) cfg.instances;
+  picked = lib.filterAttrs (_: i: i.picksFile != null) enabled;
 
   stateDir = name: "/var/lib/assetto-server/${name}";
   secret = name: kind: config.sops.secrets."assetto-server/${name}/${kind}".path;
 
   mkFiles = name: inst: let
-    serverCfg = lib.recursiveUpdate {
-      SERVER = {
-        NAME = "xhos ${name}";
-        PASSWORD = "@PASSWORD@";
-        ADMIN_PASSWORD = "@ADMIN_PASSWORD@";
-        TRACK = inst.track;
-        CONFIG_TRACK = inst.trackLayout;
-        TCP_PORT = inst.port;
-        UDP_PORT = inst.port;
-        HTTP_PORT = inst.httpPort;
-        REGISTER_TO_LOBBY = false;
-        CLIENT_SEND_INTERVAL_HZ = 20;
-        LOOP_MODE = true;
-        SUN_ANGLE = 64; # ~17:00
-        TIME_OF_DAY_MULT = 1;
-        ABS_ALLOWED = 1;
-        TC_ALLOWED = 1;
-        STABILITY_ALLOWED = false;
-        AUTOCLUTCH_ALLOWED = true;
-        TYRE_BLANKETS_ALLOWED = true;
-        FORCE_VIRTUAL_MIRROR = false;
-        FUEL_RATE = 0;
-        DAMAGE_MULTIPLIER = 0;
-        TYRE_WEAR_RATE = 0;
-        ALLOWED_TYRES_OUT = -1;
-        MAX_CONTACTS_PER_KM = -1;
-        RESULT_SCREEN_TIME = 10;
-      };
-      PRACTICE = {
-        NAME = "Free Roam";
-        TIME = 720;
-        IS_OPEN = 1;
-      };
-      DYNAMIC_TRACK = {
-        SESSION_START = 100;
-        RANDOMNESS = 0;
-        SESSION_TRANSFER = 100;
-        LAP_GAIN = 1;
-      };
-      WEATHER_0 = {
-        GRAPHICS = "3_clear";
-        BASE_TEMPERATURE_AMBIENT = 20;
-        BASE_TEMPERATURE_ROAD = 8;
-        VARIATION_AMBIENT = 2;
-        VARIATION_ROAD = 2;
-        WIND_BASE_SPEED_MIN = 0;
-        WIND_BASE_SPEED_MAX = 2;
-        WIND_BASE_DIRECTION = 0;
-        WIND_VARIATION_DIRECTION = 20;
-      };
-    }
-    inst.serverCfg;
+    serverCfg =
+      lib.recursiveUpdate {
+        SERVER = {
+          NAME = "xhos ${name}";
+          PASSWORD = "@PASSWORD@";
+          ADMIN_PASSWORD = "@ADMIN_PASSWORD@";
+          TRACK = inst.track;
+          CONFIG_TRACK = inst.trackLayout;
+          TCP_PORT = inst.port;
+          UDP_PORT = inst.port;
+          HTTP_PORT = inst.httpPort;
+          REGISTER_TO_LOBBY = false;
+          CLIENT_SEND_INTERVAL_HZ = 20;
+          LOOP_MODE = true;
+          SUN_ANGLE = 64; # ~17:00
+          TIME_OF_DAY_MULT = 1;
+          ABS_ALLOWED = 1;
+          TC_ALLOWED = 1;
+          STABILITY_ALLOWED = false;
+          AUTOCLUTCH_ALLOWED = true;
+          TYRE_BLANKETS_ALLOWED = true;
+          FORCE_VIRTUAL_MIRROR = false;
+          FUEL_RATE = 0;
+          DAMAGE_MULTIPLIER = 0;
+          TYRE_WEAR_RATE = 0;
+          ALLOWED_TYRES_OUT = -1;
+          MAX_CONTACTS_PER_KM = -1;
+          RESULT_SCREEN_TIME = 10;
+        };
+        PRACTICE = {
+          NAME = "Free Roam";
+          TIME = 720;
+          IS_OPEN = 1;
+        };
+        DYNAMIC_TRACK = {
+          SESSION_START = 100;
+          RANDOMNESS = 0;
+          SESSION_TRANSFER = 100;
+          LAP_GAIN = 1;
+        };
+        WEATHER_0 = {
+          GRAPHICS = "3_clear";
+          BASE_TEMPERATURE_AMBIENT = 20;
+          BASE_TEMPERATURE_ROAD = 8;
+          VARIATION_AMBIENT = 2;
+          VARIATION_ROAD = 2;
+          WIND_BASE_SPEED_MIN = 0;
+          WIND_BASE_SPEED_MAX = 2;
+          WIND_BASE_DIRECTION = 0;
+          WIND_VARIATION_DIRECTION = 20;
+        };
+      }
+      inst.serverCfg;
 
-    playerEntries = lib.concatLists (lib.mapAttrsToList (model: n: lib.replicate n {inherit model; ai = false;}) inst.playerCars);
-    trafficEntries = lib.concatLists (lib.mapAttrsToList (model: n: lib.replicate n {inherit model; ai = true;}) inst.trafficCars);
-    # Indices must remain contiguous; reuse real traffic slots as the prefix.
-    entries = lib.take inst.playerSlotOffset trafficEntries
-      ++ playerEntries
-      ++ lib.drop inst.playerSlotOffset trafficEntries;
+    models = cars: pkgs.writeText "cars" (lib.concatLines (lib.concatLists (lib.mapAttrsToList (model: n: lib.replicate n model) cars)));
 
-    entryList = lib.listToAttrs (lib.imap0 (i: e:
-      lib.nameValuePair "CAR_${toString i}" ({
-          MODEL = e.model;
-          SKIN = "";
-          SPECTATOR_MODE = 0;
-          DRIVERNAME = "";
-          TEAM = "";
-          GUID = "";
-          BALLAST = 0;
-          RESTRICTOR = 0;
-        }
-        // lib.optionalAttrs e.ai {AI = "fixed";}))
-    entries);
+    extraCfg =
+      lib.recursiveUpdate {
+        EnableAi = inst.trafficCars != {};
+        # traffic slots are declared explicitly in the entry list
+        AiParams = {
+          AutoAssignTrafficCars = false;
+          MaxPlayerCount = inst.maxPlayers;
+          TwoWayTraffic = false;
+          HideAiCars = true;
+        };
+        MinimumCSPVersion = 4157;
+        EnableServerDetails = true;
+        EnableWeatherFx = true;
+        EnableCarReset = true;
+        RedactIpAddresses = true;
+      }
+      inst.extraCfg;
 
-    extraCfg = lib.recursiveUpdate {
-      EnableAi = inst.trafficCars != {};
-      # traffic slots are declared explicitly in the entry list
-      AiParams = {
-        AutoAssignTrafficCars = false;
-        MaxPlayerCount = inst.maxPlayers;
-        TwoWayTraffic = false;
-        HideAiCars = true;
-      };
-      MinimumCSPVersion = 4157;
-      EnableServerDetails = true;
-      EnableWeatherFx = true;
-      EnableCarReset = true;
-      RedactIpAddresses = true;
-    }
-    inst.extraCfg;
-
-    cars = lib.unique (lib.attrNames inst.playerCars ++ lib.attrNames inst.trafficCars);
     # relative to the working directory
     downloads = "downloads";
   in {
-    inherit cars downloads;
+    inherit downloads;
+    players = models inst.playerCars;
+    traffic = models inst.trafficCars;
     serverCfg = pkgs.writeText "server_cfg.ini" (toINI serverCfg);
-    entryList = pkgs.writeText "entry_list.ini" (toINI entryList);
     extraCfg = yaml.generate "extra_cfg.yml" extraCfg;
     cspExtraOptions = pkgs.writeText "csp_extra_options.ini" (toINI inst.cspExtraOptions);
     wrapperParams = json.generate "cm_wrapper_params.json" {
       downloadSpeedLimit = inst.downloadSpeedLimit;
       downloadPasswordOnly = true;
-    };
-    content = json.generate "content.json" {
-      cars = lib.genAttrs cars (car: {file = "${downloads}/cars/${car}.zip";});
-      track.file = "${downloads}/track.zip";
     };
   };
 
@@ -259,7 +245,7 @@
   in
     pkgs.writeShellApplication {
       name = "assetto-server-${name}-prepare";
-      runtimeInputs = with pkgs; [coreutils findutils zip replace-secret];
+      runtimeInputs = with pkgs; [bash coreutils findutils jq zip replace-secret];
       text = ''
         # exit 78 (EX_CONFIG) on missing content: no restart loop until it is uploaded
         src=${lib.escapeShellArg inst.contentDir}
@@ -275,16 +261,22 @@
         install -m 600 ${f.serverCfg} cfg/server_cfg.ini
         replace-secret @PASSWORD@ ${secret name "password"} cfg/server_cfg.ini
         replace-secret @ADMIN_PASSWORD@ ${secret name "admin-password"} cfg/server_cfg.ini
-        install -m 644 ${f.entryList} cfg/entry_list.ini
         install -m 644 ${f.extraCfg} cfg/extra_cfg.yml
         install -m 644 ${f.cspExtraOptions} cfg/csp_extra_options.ini
         install -m 644 ${f.wrapperParams} cfg/cm_wrapper_params.json
-        install -m 644 ${f.content} cfg/cm_content/content.json
+
+        players=${f.players}
+        ${lib.optionalString (inst.picksFile != null) ''
+          picks=${lib.escapeShellArg inst.picksFile}
+          [ ! -s "$picks" ] || players=$picks
+        ''}
+        bash -euo pipefail ${./assetto-server/entries.sh} "$players" ${f.traffic} ${toString inst.playerSlotOffset} cfg
+        mapfile -t cars < cfg/cars.txt
 
         # content symlink farm, only what the entry list needs
         rm -rf content
         mkdir -p content/cars content/tracks
-        for car in ${lib.escapeShellArgs f.cars}; do
+        for car in "''${cars[@]}"; do
           [ -d "$src/cars/$car" ] || { echo "missing car: $src/cars/$car" >&2; exit 78; }
           ln -s "$src/cars/$car" "content/cars/$car"
         done
@@ -324,7 +316,7 @@
           mv "$out.tmp" "$out"
         }
         mkdir -p ${f.downloads}/cars
-        for car in ${lib.escapeShellArgs f.cars}; do
+        for car in "''${cars[@]}"; do
           pack "${f.downloads}/cars/$car.zip" "$src/cars" "$car"
         done
         pack "${f.downloads}/track.zip" "$src/tracks" "$track"
@@ -341,6 +333,12 @@ in {
       type = lib.types.str;
       default = "root";
       description = "User that uploads content; owns the content and spline directories";
+    };
+
+    contentGroup = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "Group that may add content too";
     };
 
     instances = lib.mkOption {
@@ -385,8 +383,10 @@ in {
     # content layout; the files themselves are uploaded by contentOwner
     systemd.tmpfiles.rules = let
       owner = cfg.contentOwner;
-      group = config.users.users.${owner}.group;
-      dir = path: "d ${path} 0755 ${owner} ${group} - -";
+      dir = path:
+        if cfg.contentGroup == null
+        then "d ${path} 0755 ${owner} ${config.users.users.${owner}.group} - -"
+        else "d ${path} 0775 ${owner} ${cfg.contentGroup} - -";
     in
       lib.unique (lib.concatLists (lib.mapAttrsToList (_: i:
         map dir ([i.contentDir "${i.contentDir}/cars" "${i.contentDir}/tracks"]
@@ -425,39 +425,57 @@ in {
       })
     enabled);
 
-    systemd.services = lib.mapAttrs' (name: inst:
-      lib.nameValuePair "assetto-server-${name}" {
-        description = "Assetto Corsa server (${name})";
+    systemd.paths = lib.mapAttrs' (name: inst:
+      lib.nameValuePair "assetto-server-${name}-picks" {
         wantedBy = ["multi-user.target"];
-        after = ["network-online.target"];
-        wants = ["network-online.target"];
-
-        serviceConfig = {
-          User = "assetto-server";
-          Group = "assetto-server";
-          StateDirectory = "assetto-server/${name}";
-          WorkingDirectory = stateDir name;
-          ExecStartPre = lib.getExe (mkPrepare name inst);
-          ExecStart = lib.getExe cfg.package;
-          # first start zips the track and cars
-          TimeoutStartSec = "30min";
-          Restart = "on-failure";
-          RestartSec = 10;
-          RestartPreventExitStatus = 78;
-
-          ReadOnlyPaths = [inst.contentDir] ++ lib.optional (inst.trafficSpline != null) inst.trafficSpline;
-          ProtectSystem = "strict";
-          ProtectHome = true;
-          PrivateTmp = true;
-          PrivateDevices = true;
-          NoNewPrivileges = true;
-          ProtectKernelTunables = true;
-          ProtectKernelModules = true;
-          ProtectControlGroups = true;
-          RestrictSUIDSGID = true;
-          LockPersonality = true;
-        };
+        pathConfig.PathChanged = inst.picksFile;
       })
-    enabled;
+    picked;
+
+    systemd.services = lib.mkMerge [
+      (lib.mapAttrs' (name: _:
+        lib.nameValuePair "assetto-server-${name}-picks" {
+          description = "Restart the Assetto Corsa server (${name}) with new cars";
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${config.systemd.package}/bin/systemctl restart --no-block assetto-server-${name}.service";
+          };
+        })
+      picked)
+      (lib.mapAttrs' (name: inst:
+        lib.nameValuePair "assetto-server-${name}" {
+          description = "Assetto Corsa server (${name})";
+          wantedBy = ["multi-user.target"];
+          after = ["network-online.target"];
+          wants = ["network-online.target"];
+
+          serviceConfig = {
+            User = "assetto-server";
+            Group = "assetto-server";
+            StateDirectory = "assetto-server/${name}";
+            WorkingDirectory = stateDir name;
+            ExecStartPre = lib.getExe (mkPrepare name inst);
+            ExecStart = lib.getExe cfg.package;
+            # first start zips the track and cars
+            TimeoutStartSec = "30min";
+            Restart = "on-failure";
+            RestartSec = 10;
+            RestartPreventExitStatus = 78;
+
+            ReadOnlyPaths = [inst.contentDir] ++ lib.optional (inst.trafficSpline != null) inst.trafficSpline;
+            ProtectSystem = "strict";
+            ProtectHome = true;
+            PrivateTmp = true;
+            PrivateDevices = true;
+            NoNewPrivileges = true;
+            ProtectKernelTunables = true;
+            ProtectKernelModules = true;
+            ProtectControlGroups = true;
+            RestrictSUIDSGID = true;
+            LockPersonality = true;
+          };
+        })
+      enabled)
+    ];
   };
 }
