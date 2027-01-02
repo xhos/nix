@@ -1,6 +1,6 @@
 {inputs, ...}: {
   hosts.zireael = {
-    features = with inputs.self.modules.nixos; [tailnet desktop];
+    features = with inputs.self.modules.nixos; [tailnet nagomi-mcp desktop];
 
     nixos = {
       pkgs,

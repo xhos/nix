@@ -89,6 +89,8 @@ in {
     # homelab wiring — web frontend public, gateway public (API), SMTP forwarded
     homelab.exposedServices.nagomi.port = config.services.nagomi.web.port;
     homelab.exposedServices."api.nagomi".port = config.services.nagomi.gateway.port;
+    # for features/nagomi-mcp.nix
+    homelab.exposedServices."core.nagomi".port = config.services.nagomi.core.port;
     homelab.exposedServices."monitor.nagomi".port = config.services.nagomi.monitoring.port;
     homelab.tcpForwards.smtp = {
       listen = 25;
