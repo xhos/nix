@@ -62,6 +62,8 @@
       [ ! -f "$conf" ] || sed -i 's/^auto_start=true$/auto_start=false/' "$conf"
 
       export LD_PRELOAD=${soundshare}
+      # its vulkan av1 encoder emits broken frames on radv, this leaves vaapi
+      export RADV_DEBUG=novideo
       exec "$launcher" "$@"
     '';
 

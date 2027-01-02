@@ -33,6 +33,7 @@
       glib
       gtk3
       harfbuzz
+      icu
       libGL
       libpulseaudio
       libx11
