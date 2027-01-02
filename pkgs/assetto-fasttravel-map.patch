@@ -1,0 +1,265 @@
+diff -ru a/plugins/FastTravelPlugin/lua/fasttravel.lua b/plugins/FastTravelPlugin/lua/fasttravel.lua
+--- a/plugins/FastTravelPlugin/lua/fasttravel.lua	2026-12-31 19:54:00.358508190 -0500
++++ b/plugins/FastTravelPlugin/lua/fasttravel.lua	2026-12-31 20:13:51.155414031 -0500
+@@ -70,6 +70,15 @@
+     trackMapImageSize = ui.imageSize(trackMapImage)
+ end
+ 
++-- world-space rectangle covered by map.png
++local mapImageMin, mapImageMax
++local mapParams = ac.INIConfig.trackData('map.ini')
++local mapScale = mapParams:get('PARAMETERS', 'SCALE_FACTOR', 0)
++if mapScale > 0 then
++    mapImageMin = vec3(-mapParams:get('PARAMETERS', 'X_OFFSET', 0), 0, -mapParams:get('PARAMETERS', 'Z_OFFSET', 0))
++    mapImageMax = mapImageMin + vec3(mapParams:get('PARAMETERS', 'WIDTH', 0), 0, mapParams:get('PARAMETERS', 'HEIGHT', 0)) * mapScale
++end
++
+ local mapShot = ac.GeometryShot(ac.findNodes('trackRoot:yes'), screenSize, 1, false)
+ mapShot:setClippingPlanes(10, 30000)
+ 
+@@ -82,19 +91,21 @@
+ roadsShot:setClippingPlanes(10, 30000)
+ ac.setExtraTrackLODMultiplier(10)
+ 
+-local roadsAABB_min, roadsAABB_max, meshCount = roadsNode:getStaticAABB()
+-local limitArea = vec4(roadsAABB_min.x, roadsAABB_min.z, roadsAABB_max.x, roadsAABB_max.z)
+-
+ ---@type ac.GrabbedCamera
+ local mapCamera = nil
+ local mapCameraOwn = 0
+ local mapMode = false
+ local mapZoom = 1
+ local mapFOV = 90
+-local mapMovePower = vec2()
++local mapHeight = 10
++local mapHeightTarget = 100
++local mapZoomAnchor = vec2()
++local mapPressed = false
++local mapDragging = false
++local mapDragStart = vec2()
++local lodOverridden = false
+ local mapTargetPos = vec3()
+ local mapTargetEstimate = 0
+-local mouseThreshold = vec2(0.4, 0.4)
+ local lastPos = vec3()
+ local lastMp = vec2()
+ local lastCameraMode = 0
+@@ -102,7 +113,6 @@
+ local disabledCollision = false
+ local teleportEstimate = 0
+ local teleportAvailable = false
+-local map_opacity = 0
+ local apiWaiting = false
+ 
+ local hoverMark = -1
+@@ -175,6 +185,23 @@
+     return nil
+ end
+ 
++local function mapMetersPerPixel()
++    return 2 * mapHeight * math.tan(math.rad(mapFOV) / 2) / screenSize.y
++end
++
++local function zoomLevelForHeight(height)
++    for i = 1, #mapZoomValue - 1 do
++        if height < math.sqrt(mapZoomValue[i] * mapZoomValue[i + 1]) then return i end
++    end
++    return #mapZoomValue
++end
++
++local function setLODOverride(active)
++    if lodOverridden == active or not ac.overrideLODMultiplier then return end
++    lodOverridden = active
++    ac.overrideLODMultiplier(active and math.huge or nil, nil)
++end
++
+ local function projectPoint(position)
+     local screenPos = vec2()
+     if supportAPI_matrix then
+@@ -375,9 +402,23 @@
+ function script.drawUI(dt)
+     if dt == nil then dt = ac.getSim().dt end
+     if mapMode then
++        -- the 3D road highlight hands over to map.png as the camera rises
++        local imageOpacity, roadsOpacity = 0, 1
++        if mapImageMin and config.showMapImg then
++            imageOpacity = math.saturateN((mapHeight - 3500) / 1500)
++            roadsOpacity = 1 - imageOpacity
++        end
++        setLODOverride(roadsOpacity > 0)
+         if mapCamera then
+-            mapCamera.transform.position.y = math.applyLag(mapCamera.transform.position.y, lastPos.y + mapZoomValue[mapZoom], 0.8, dt)
+-            if hoverCID >= 0 and mapZoom < #mapZoomValue then
++            local metersBefore = mapMetersPerPixel()
++            mapHeight = math.exp(math.applyLag(math.log(mapHeight), math.log(mapHeightTarget), 0.8, dt))
++            mapZoom = zoomLevelForHeight(mapHeight)
++            local metersAfter = mapMetersPerPixel()
++            local anchor = mapZoomAnchor * (metersBefore - metersAfter)
++            mapCamera.transform.position.x = mapCamera.transform.position.x + anchor.x
++            mapCamera.transform.position.y = lastPos.y + mapHeight
++            mapCamera.transform.position.z = mapCamera.transform.position.z + anchor.y
++            if hoverCID >= 0 and mapZoom < #mapZoomValue and not mapDragging then
+                 local hoveredCar = ac.getCar(hoverCID)
+                 local pos_diff = hoveredCar.position - lastPlayersPos[hoverCID]
+                 mapCamera.transform.position.x = mapCamera.transform.position.x + pos_diff.x
+@@ -385,12 +426,6 @@
+             else
+                 hoverDelay = 0
+             end
+-            if mapTargetEstimate < 0.3 then
+-                mapCamera.transform.position.x = math.applyLag(mapCamera.transform.position.x, math.max(limitArea.x, math.min(limitArea.z, mapTargetPos.x)), 0.8, dt)
+-                mapCamera.transform.position.z = math.applyLag(mapCamera.transform.position.z, math.max(limitArea.y, math.min(limitArea.w, mapTargetPos.z)), 0.8, dt)
+-            end
+-            mapCamera.transform.position.x = mapCamera.transform.position.x + (mapMovePower.x * mapMoveSpeed[mapZoom])
+-            mapCamera.transform.position.z = mapCamera.transform.position.z + (mapMovePower.y * mapMoveSpeed[mapZoom])
+             mapCamera.transform.look = vec3(0, -1, 0)
+             mapCamera.transform.up = vec3(0, 0, -1)
+ 
+@@ -399,7 +434,7 @@
+             else
+                 mapShot:update(mapCamera.transform.position, mapCamera.transform.look, mapCamera.transform.up, mapFOV)
+             end
+-            roadsShot:update(mapCamera.transform.position, mapCamera.transform.look, mapCamera.transform.up, mapFOV)
++            if roadsOpacity > 0 then roadsShot:update(mapCamera.transform.position, mapCamera.transform.look, mapCamera.transform.up, mapFOV) end
+         end
+ 
+         for i = 0, sim.carsCount - 1 do
+@@ -418,21 +453,18 @@
+             else
+                 ui.drawImage(mapShot, vec2(), screenSize)
+             end
+-            ui.drawImage(roadsShot, vec2(), screenSize, rgbm(0, 0.9, 1, 1))
++            if roadsOpacity > 0 then
++                ui.drawImage(roadsShot, vec2(), screenSize, rgbm(0, 0.9, 1, roadsOpacity))
++            end
+ 
+-            if mapZoom == #mapZoomValue and config.showMapImg then
+-                local map_mult = (screenSize.y - (screenSize.y * 0.1)) / trackMapImageSize.y
+-                local map_size = trackMapImageSize * map_mult
+-                local screen_center = screenSize / 2
+-                local map_offset = vec2(screen_center.x - map_size.x / 2, screen_center.y - map_size.y / 2)
+-                map_opacity = mapTargetEstimate > 0.2 and math.applyLag(map_opacity, 0.25, 0.8, dt) or 0
++            if imageOpacity > 0 then
++                local imageMin = projectPoint(mapImageMin) * screenSize
++                local imageMax = projectPoint(mapImageMax) * screenSize
+                 ui.setShadingOffset(1, 1, 2, 0)    --c1xtz: this makes sure that the track image is actually white
+                 ui.beginOutline()                  --c1xtz: added outline to make text more readable
+-                ui.drawImage(trackMapImage, map_offset, map_size + map_offset, rgbm(1, 1, 1, map_opacity))
+-                ui.endOutline(rgbm(1, 1, 1, 1), 2) --c1xtz: added outline to make text more readable
++                ui.drawImage(trackMapImage, imageMin, imageMax, rgbm(1, 1, 1, 0.25 * imageOpacity))
++                ui.endOutline(rgbm(1, 1, 1, imageOpacity), 2) --c1xtz: added outline to make text more readable
+                 ui.resetShadingOffset()
+-            else
+-                map_opacity = 0
+             end
+ 
+             hoverMark = -1
+@@ -565,6 +597,7 @@
+ end
+ 
+ function script.update(dt)
++    if not mapMode then setLODOverride(false) end
+     teleportEstimate = teleportEstimate + dt
+     mapTargetEstimate = mapTargetEstimate + dt
+     hoverDelay = hoverDelay + dt
+@@ -677,6 +710,11 @@
+                 mapCamera = ac.grabCamera('map camera')
+             end
+             mapZoom = 1
++            mapHeight = 10
++            mapHeightTarget = mapZoomValue[1]
++            mapZoomAnchor = vec2()
++            mapPressed = false
++            mapDragging = false
+             lastPos = carState.position:clone()
+             lastMp = ui.mousePos()
+             mapCamera.transform.position = lastPos
+@@ -716,49 +754,35 @@
+             mpr = pos + dir * distance
+         end
+ 
+-        local zoomed = false
+-        local lastMapZoom = mapZoom
+-        if mw < 0 and mapZoom < #mapZoomValue then
+-            mapZoom = mapZoom + 1
+-            zoomed = true
+-        elseif mw > 0 and mapZoom > 1 then
+-            mapZoom = mapZoom - 1
+-            zoomed = true
+-        end
+-        if zoomed then
+-            mapTargetEstimate = 0
+-            if mapZoom == #mapZoomValue then
+-                mapTargetPos = mapFixedTargetPosition
+-            elseif hoverCID >= 0 then
+-                mapTargetPos = ac.getCar(hoverCID).position
+-            elseif hoverMark >= 0 then
+-                mapTargetPos = onlineTeleports[hoverMark][3]
+-            elseif mpr ~= nil then
+-                mapTargetPos = mpr
+-            else
+-                mapTargetPos = pos + dir * mapZoomValue[lastMapZoom]
+-            end
+-        end
+-
+-        mapMovePower = vec2()
+-        if hoverCID == -1 and hoverMark == -1 and mapZoom < #mapZoomValue and lastMp:distance(mp) > 10 then
+-            lastMp = vec2(-1, -1)
+-            if mp.x > sim.windowWidth * (1 - mouseThreshold.x) and limitArea.z > mapCamera.transform.position.x then
+-                mapMovePower.x = (mp.x - (sim.windowWidth * (1 - mouseThreshold.x)))
+-            elseif mp.x < sim.windowWidth * mouseThreshold.x and limitArea.x < mapCamera.transform.position.x then
+-                mapMovePower.x = -((sim.windowWidth * mouseThreshold.x) - mp.x)
+-            else
+-                mapMovePower.x = 0
+-            end
+-            if mp.y > sim.windowHeight * (1 - mouseThreshold.y) and limitArea.w > mapCamera.transform.position.z then
+-                mapMovePower.y = (mp.y - (sim.windowHeight * (1 - mouseThreshold.y)))
+-            elseif mp.y < sim.windowHeight * mouseThreshold.y and limitArea.y < mapCamera.transform.position.z then
+-                mapMovePower.y = -((sim.windowHeight * mouseThreshold.y) - mp.y)
++        if mw ~= 0 then
++            mapHeightTarget = math.max(mapZoomValue[1], math.min(mapZoomValue[#mapZoomValue], mapHeightTarget * 1.3 ^ -mw))
++            mapZoomAnchor = mp - screenOffset - screenSize / 2
++        end
++
++        local clicked = false
++        if ui.mouseClicked(ui.MouseButton.Left) and not debugWindowOpen then
++            mapPressed = true
++            mapDragging = false
++            mapDragStart = mp:clone()
++        end
++        if mapPressed then
++            if ui.mouseDown(ui.MouseButton.Left) then
++                if not mapDragging and mapDragStart:distance(mp) > 8 then
++                    mapDragging = true
++                    lastMp = mapDragStart:clone()
++                end
++                if mapDragging then
++                    local move = (mp - lastMp) * mapMetersPerPixel()
++                    mapCamera.transform.position.x = mapCamera.transform.position.x - move.x
++                    mapCamera.transform.position.z = mapCamera.transform.position.z - move.y
++                end
+             else
+-                mapMovePower.y = 0
++                clicked = not mapDragging
++                mapPressed = false
++                mapDragging = false
+             end
+         end
+-        mapMovePower = mapMovePower * sim.dt
++        lastMp = mp:clone()
+ 
+         local pos = vec3()
+         local rot = vec3(1, 0, 0)
+@@ -780,11 +804,9 @@
+             rot = vec3(1, 0, 0)
+         end
+         if teleportAvailable and not debugWindowOpen then
+-            if ui.mouseClicked(ui.MouseButton.Left) then
++            if clicked then
+                 apiWaiting = true
+                 mapTargetPos = pos
+-                mapTargetEstimate = 0
+-                mapMovePower = vec2()
+                 if hoverMark >= 0 then
+                     teleportExec(mapTargetPos, rot)
+                 else

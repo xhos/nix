@@ -12,6 +12,8 @@ pkgs.stdenv.mkDerivation rec {
 
   sourceRoot = ".";
 
+  patches = [./assetto-fasttravel-map.patch];
+
   nativeBuildInputs = with pkgs; [autoPatchelfHook makeWrapper];
   buildInputs = with pkgs; [stdenv.cc.cc.lib zlib];
 
@@ -23,6 +25,15 @@ pkgs.stdenv.mkDerivation rec {
     runHook preInstall
     mkdir -p $out/lib/assetto-server $out/bin
     cp -r AssettoServer *.so steam_appid.txt plugins wwwroot utils $out/lib/assetto-server/
+    cp ${./assetto-snow.lua} $out/lib/assetto-server/plugins/FastTravelPlugin/wwwroot/snow.lua
+    cp ${./assetto-overtake.lua} $out/lib/assetto-server/plugins/FastTravelPlugin/wwwroot/overtake.lua
+    # clicking a player on the map lands 8m behind them, not on top of them
+    substituteInPlace $out/lib/assetto-server/plugins/FastTravelPlugin/lua/fasttravel.lua \
+      --replace-fail 'elseif ac.hasTrackSpline() and false then' 'elseif hoverCID > 0 then
+            local car = ac.getCar(hoverCID)
+            teleportAvailable = true
+            pos = car.position - car.look * 8 + vec3(0, 0.5, 0)
+        elseif ac.hasTrackSpline() and false then'
     # dlopen'd at runtime by the .NET runtime, not in DT_NEEDED
     makeWrapper $out/lib/assetto-server/AssettoServer $out/bin/assetto-server \
       --prefix LD_LIBRARY_PATH : ${pkgs.lib.makeLibraryPath (with pkgs; [icu openssl zlib krb5])}
