@@ -18,7 +18,6 @@
       g = "git";
       s = "sshs";
       nhs = "nh home switch";
-      nos = "nh os switch";
       img = "swayimg";
       go-cp-all = "find cmd/ internal/ -name \"*.go\" -exec sh -c 'echo \"--- {} ---\"; cat \"{}\"' \\; | wl-copy";
       b64 = "openssl rand -base64 64 | tr -d '\n' | tr -- '+/' '-_' | tr -d '\n=' | wl-copy";
@@ -46,6 +45,53 @@
           --exclude "home/xhos/.config/wakatime" \
           --exclude "var/log" \
           --exclude "var/lib/systemd/coredump"
+      }
+
+      nh() {
+        if [[ "$1" == os && "$2" == (switch|boot|test) ]]; then
+          local host="" target="" i
+          for (( i = 3; i <= $#; i++ )); do
+            case "''${@[i]}" in
+              --) break ;;
+              -H|--hostname) host="''${@[i+1]}" ;;
+              --hostname=*) host="''${@[i]#*=}" ;;
+              -H*) host="''${''${@[i]#-H}#=}" ;;
+              --target-host|--target-host=*) target=1 ;;
+            esac
+          done
+          if [[ -n "$host" && "$host" != "$HOST" && -z "$target" ]]; then
+            print -P "%F{red}this is $HOST, not $host.%f use: nos $host"
+            return 1
+          fi
+        fi
+        command nh "$@"
+      }
+
+      # nos [host...] [nh flags], no host means this machine, magi means all three
+      nos() {
+        local hosts=() host flags
+        while [[ $# -gt 0 && "$1" != -* ]]; do
+          if [[ "$1" == magi ]]; then
+            hosts+=(melchior balthasar casper)
+          else
+            hosts+=("$1")
+          fi
+          shift
+        done
+        (( ''${#hosts} )) || hosts=("$HOST")
+
+        for host in "''${hosts[@]}"; do
+          flags=()
+          if [[ "$host" != "$HOST" ]]; then
+            flags=(-H "$host" --target-host "$host")
+            case "$host" in
+              arashi) flags+=(--build-host arashi) ;;
+              melchior|balthasar|casper) flags+=(-e passwordless) ;;
+            esac
+          fi
+          print -P "%F{blue}==> $host%f"
+          nh os switch "''${flags[@]}" "$@" || return
+        done
       }
 
       # deploy-rs: no args deploys every node, otherwise just the named ones
