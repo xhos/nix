@@ -99,13 +99,6 @@
             appProfileId = "Standard";
             fields.definitionFile = "nyaasi";
           };
-          "EZTV" = {
-            indexerName = "EZTV";
-            implementation = "Cardigann";
-            appProfileId = "Standard";
-            fields.definitionFile = "eztv";
-            tags = ["FlareSolverr"];
-          };
           "The Pirate Bay" = {
             indexerName = "The Pirate Bay";
             implementation = "Cardigann";
