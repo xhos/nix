@@ -17,6 +17,7 @@
 
     dashboards = pkgs.linkFarm "grafana-dashboards" {
       "overview.json" = ./monitoring/overview.json;
+      "minecraft.json" = ./monitoring/minecraft.json;
       "node.json" = pkgs.fetchurl {
         name = "node-exporter-full.json";
         url = "https://grafana.com/api/dashboards/1860/revisions/46/download";
@@ -61,9 +62,29 @@
               })
               nodes;
           }
+          {
+            job_name = "minecraft";
+            static_configs =
+              lib.mapAttrsToList (_: c: {
+                targets = ["${c.config.networking.hostName}.ts.${domain}:9225"];
+                labels.instance = c.config.networking.hostName;
+              })
+              (lib.filterAttrs (_: c: c.config.homelab.minecraft.enable or false) inputs.self.nixosConfigurations);
+          }
         ];
       };
     };
+
+    # minecraft metrics only, for the dashboard guests can open on enrai
+    networking.firewall.interfaces.tailscale0.allowedTCPPorts = [8429];
+    services.caddy.virtualHosts."http://:8429".extraConfig = ''
+      @read path /api/v1/query /api/v1/query_range /api/v1/labels /api/v1/label/*/values /api/v1/series
+      handle @read {
+        uri query +extra_label job=minecraft
+        reverse_proxy 127.0.0.1:8428
+      }
+      respond 403
+    '';
 
     services.vmalert.instances.homelab = {
       enable = true;

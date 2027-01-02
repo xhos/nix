@@ -7,12 +7,43 @@
   cfg = config.homelab.minecraft;
   dir = cfg.dataDir;
   snap = "${dir}-snapshot";
+
+  grafana = pkgs.linkFarm "minecraft-grafana" {
+    "plugins/prometheus" = pkgs.grafanaPlugins.prometheus;
+    "dashboards/minecraft.json" = ./monitoring/minecraft.json;
+    "provisioning/datasources/victoria.yaml" = pkgs.writeText "victoria.yaml" (builtins.toJSON {
+      apiVersion = 1;
+      datasources = [
+        {
+          name = "VictoriaMetrics";
+          uid = "victoria";
+          type = "prometheus";
+          url = "http://mizore.ts.${config.homelab.config.domain}:8429";
+          isDefault = true;
+        }
+      ];
+    });
+    "provisioning/dashboards/minecraft.yaml" = pkgs.writeText "minecraft.yaml" (builtins.toJSON {
+      apiVersion = 1;
+      providers = [
+        {
+          name = "nix";
+          options.path = pkgs.linkFarm "minecraft-dashboards" {"minecraft.json" = ./monitoring/minecraft.json;};
+        }
+      ];
+    });
+  };
 in {
   options.homelab.minecraft = {
     enable = lib.mkEnableOption "GTNH minecraft server";
     dataDir = lib.mkOption {
       type = lib.types.str;
       default = "/var/lib/minecraft";
+    };
+    dashboardPort = lib.mkOption {
+      type = lib.types.port;
+      default = 3010;
+      description = "read-only grafana with just the minecraft dashboard, open to guests";
     };
   };
 
@@ -99,11 +130,60 @@ in {
       wants = ["network-online.target"];
       after = ["network-online.target"];
       serviceConfig = {
-        ExecStart = "${pkgs.python3}/bin/python3 ${./minecraft/powerfails.py} ${dir}/World1/gtnhteams ${./minecraft/machines.json}";
+        ExecStart = "${pkgs.python3}/bin/python3 ${./minecraft}/powerfails.py ${dir}/World1/gtnhteams ${./minecraft}/machines.json";
         EnvironmentFile = config.sops.secrets."env/tg-notify".path;
         User = "minecraft";
         Group = "minecraft";
         Restart = "always";
+      };
+    };
+
+    networking.firewall.interfaces.tailscale0.allowedTCPPorts = [9225 cfg.dashboardPort];
+    systemd.services.minecraft-exporter = {
+      description = "Minecraft metrics";
+      wantedBy = ["multi-user.target"];
+      path = [pkgs.jdk21_headless];
+      serviceConfig = {
+        ExecStart = "${pkgs.python3}/bin/python3 ${./minecraft}/exporter.py ${dir}";
+        User = "minecraft";
+        Group = "minecraft";
+        Restart = "always";
+        RestartSec = 10;
+      };
+    };
+
+    # guests can't use the main grafana, everyone is an admin there
+    systemd.services.minecraft-dashboard = {
+      wantedBy = ["multi-user.target"];
+      wants = ["network-online.target"];
+      after = ["network-online.target"];
+      environment = {
+        GF_PATHS_DATA = "/run/minecraft-dashboard";
+        GF_PATHS_LOGS = "/run/minecraft-dashboard/log";
+        GF_PATHS_PLUGINS = "${grafana}/plugins";
+        GF_PATHS_PROVISIONING = "${grafana}/provisioning";
+        GF_LOG_MODE = "console";
+        GF_SERVER_HTTP_PORT = toString cfg.dashboardPort;
+        GF_AUTH_ANONYMOUS_ENABLED = "true";
+        GF_AUTH_ANONYMOUS_ORG_ROLE = "Viewer";
+        GF_AUTH_DISABLE_LOGIN_FORM = "true";
+        GF_AUTH_BASIC_ENABLED = "false";
+        GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION = "true";
+        GF_EXPLORE_ENABLED = "false";
+        GF_UNIFIED_ALERTING_ENABLED = "false";
+        GF_SNAPSHOTS_EXTERNAL_ENABLED = "false";
+        GF_ANALYTICS_REPORTING_ENABLED = "false";
+        GF_ANALYTICS_CHECK_FOR_UPDATES = "false";
+        GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES = "false";
+        GF_PLUGINS_PREINSTALL_DISABLED = "true";
+        GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH = "${grafana}/dashboards/minecraft.json";
+      };
+      serviceConfig = {
+        ExecStart = "${pkgs.grafana}/bin/grafana server -homepath ${pkgs.grafana}/share/grafana";
+        DynamicUser = true;
+        RuntimeDirectory = "minecraft-dashboard";
+        Restart = "always";
+        RestartSec = 10;
       };
     };
 
