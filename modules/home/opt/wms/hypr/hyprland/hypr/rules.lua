@@ -50,7 +50,7 @@ end
 
 -- TUI popups launched by binds.lua, plus the GUI tools they replaced
 local popup_class = string.format(
-  "^(%s\\.(clipse|bluetui|impala|wiremix))$",
+  "^(%s\\.(clipse|bluetui|impala|wiremix|send))$",
   (nix.terminal.class_prefix:gsub("%.", "\\."))
 )
 

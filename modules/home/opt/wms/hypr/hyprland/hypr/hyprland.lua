@@ -74,6 +74,7 @@ hl.config({
   },
 
   misc       = {
+    vrr                      = 2, -- fullscreen only
     enable_swallow           = true, -- hide windows that spawn other windows
     swallow_regex            = nix.terminal.class,
     disable_hyprland_logo    = true,

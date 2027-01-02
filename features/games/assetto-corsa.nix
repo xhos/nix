@@ -270,6 +270,11 @@
             no_shadow = true,
             decorate = false,
           })
+          hl.window_rule({
+            name = "assetto-corsa-fullscreen",
+            match = { class = "^(steam_app_244210)$", title = "^(Assetto Corsa)$" },
+            fullscreen = true,
+          })
           hl.on("window.open", hide_ac_shell)
           for _, w in ipairs(hl.get_windows()) do hide_ac_shell(w) end
         '';
