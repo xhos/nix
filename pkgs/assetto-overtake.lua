@@ -13,6 +13,7 @@ local best = {
   overtakes = ac.storage('overtakeCount', 0),
   car = ac.storage('overtakeCar', ''),
 }
+local hud = ac.storage('overtakeHud', true)
 local run = { score = 0, overtakes = 0, left = 0 }
 local cars = {} -- per traffic car: last position, and how it's being passed
 local board = {} -- driver name -> best
@@ -24,6 +25,16 @@ local lastPos, lastVelocity = me.position:clone(), me.velocity:clone()
 local function say(text, color)
   note, noteLeft, noteColor = text, 3, color or rgbm(1, 1, 1, 1)
 end
+
+ac.onChatMessage(function(message, sender)
+  local state = message:lower():match('^%s*hud (%a+)%s*$')
+  if state ~= 'on' and state ~= 'off' then return false end
+  if sender == 0 then
+    hud:set(state == 'on')
+    say('Overtake score on')
+  end
+  return true
+end)
 
 local function commas(n)
   local s = tostring(math.floor(n)):reverse():gsub('(%d%d%d)', '%1,'):reverse()
@@ -232,7 +243,7 @@ local function drawBoard(screen)
 end
 
 function script.drawUI()
-  if not sim.isLive then return end
+  if not sim.isLive or not hud:get() then return end
   local screen = ac.getUI().windowSize
   local x, y = screen.x / 2 - 200, screen.y * 0.07
   ui.pushDWriteFont('Segoe UI;Weight=Bold')

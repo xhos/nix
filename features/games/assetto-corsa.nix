@@ -275,6 +275,24 @@
             match = { class = "^(steam_app_244210)$", title = "^(Assetto Corsa)$" },
             fullscreen = true,
           })
+          hl.window_rule({
+            name = "assetto-corsa-cm-float",
+            match = { class = "^(steam_app_244210)$", title = "negative:^(Assetto Corsa)$" },
+            float = true,
+          })
+
+          -- The game ignores the mouse until fullscreen is toggled after it opens.
+          local function retoggle_ac_fullscreen(w)
+            if w.class ~= "steam_app_244210" or w.title ~= "Assetto Corsa" then return end
+            local function set(action)
+              if not w.mapped then return end
+              hl.dispatch(hl.dsp.window.fullscreen({ window = w, mode = "fullscreen", action = action }))
+            end
+            hl.timer(function() set("unset") end, { timeout = 3000, type = "oneshot" })
+            hl.timer(function() set("set") end, { timeout = 3300, type = "oneshot" })
+          end
+
+          hl.on("window.open", retoggle_ac_fullscreen)
           hl.on("window.open", hide_ac_shell)
           for _, w in ipairs(hl.get_windows()) do hide_ac_shell(w) end
         '';

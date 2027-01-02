@@ -26,11 +26,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1798865515,
-        "narHash": "sha256-BTD83PLKwWb8UgQgxvpowlcXEYxaqIvvULNAVMhzazA=",
+        "lastModified": 1798873080,
+        "narHash": "sha256-GTtCES1te630n7uhUMJhuCgvUxLT92GoRgnCDmdP5Ic=",
         "ref": "main",
-        "rev": "d47ff4b476dac2291988e22763a8899c7d1ab116",
-        "revCount": 19,
+        "rev": "6a085f9b033e764937510be58dbd12b79e7612f2",
+        "revCount": 22,
         "type": "git",
         "url": "ssh://git@enrai.ts.xhos.dev:2222/xhos/assetto-garage"
       },
@@ -1290,11 +1290,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798865170,
-        "narHash": "sha256-7Guk7MiN/kFgBpO7JGgXEGUXtNScEVCLFRzzKo137DM=",
+        "lastModified": 1798867674,
+        "narHash": "sha256-1huoHeiaKFI7f5/sdTBko6wV48Sm+i2ACaDzSICM8sM=",
         "owner": "xhos",
         "repo": "nagomi",
-        "rev": "7d07b51686e1d80b79a061f3111fcdd250832747",
+        "rev": "9a3cf4a0c897635bd1c608c9367f7733c8b8709b",
         "type": "github"
       },
       "original": {

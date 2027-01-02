@@ -37,7 +37,9 @@ pkgs.stdenv.mkDerivation rec {
     mkdir -p $out/lib/assetto-server $out/bin
     cp -r AssettoServer *.so steam_appid.txt plugins wwwroot utils $out/lib/assetto-server/
     install -Dt $out/lib/assetto-server/plugins/AtmospherePlugin AtmospherePlugin.dll
-    cp ${./assetto-snow.lua} $out/lib/assetto-server/plugins/FastTravelPlugin/wwwroot/snow.lua
+    cp ${./assetto-snow/snow.lua} $out/lib/assetto-server/plugins/FastTravelPlugin/wwwroot/snow.lua
+    cp ${./assetto-snow/lanes.zip} $out/lib/assetto-server/plugins/FastTravelPlugin/wwwroot/snow-lanes-1.zip
+    cp ${./assetto-snow/textures.zip} $out/lib/assetto-server/plugins/FastTravelPlugin/wwwroot/snow-textures-1.zip
     cp ${./assetto-overtake.lua} $out/lib/assetto-server/plugins/FastTravelPlugin/wwwroot/overtake.lua
     # clicking a player on the map lands 8m behind them, not on top of them
     substituteInPlace $out/lib/assetto-server/plugins/FastTravelPlugin/lua/fasttravel.lua \

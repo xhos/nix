@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using AssettoServer.Commands;
 using AssettoServer.Commands.Attributes;
 using AssettoServer.Network.Tcp;
@@ -10,6 +11,7 @@ using AssettoServer.Server.Weather;
 using AssettoServer.Server.Weather.Implementation;
 using AssettoServer.Shared.Weather;
 using Autofac;
+using Microsoft.AspNetCore.Mvc;
 using NodaTime;
 using Qmmands;
 
@@ -17,8 +19,11 @@ namespace AtmospherePlugin;
 
 public class AtmosphereModule : AssettoServerModule
 {
-    protected override void Load(ContainerBuilder builder) =>
+    protected override void Load(ContainerBuilder builder)
+    {
+        builder.RegisterType<Snow>().AsSelf().SingleInstance();
         builder.RegisterType<Atmosphere>().AsSelf().As<IWeatherImplementation>().SingleInstance();
+    }
 }
 
 public record struct Air(float Rain, float Wetness, float Puddles, float Ambient, float Road, float Wind, float Direction, float Humidity)
@@ -39,11 +44,45 @@ public record struct Air(float Rain, float Wetness, float Puddles, float Ambient
 
 public record struct Sky(WeatherFxType From, WeatherFxType To, float Mix);
 
+// how much snow lies on the ground, 0 to 1
+public class Snow
+{
+    private const float Melting = 2;
+    private long _last;
+
+    public float Amount { get; private set; }
+
+    public void Update(WeatherData w)
+    {
+        long now = Environment.TickCount64;
+        float minutes = (now - _last) / 60000f;
+        bool started = _last != 0;
+        _last = now;
+        // it was cold before the server started too
+        if (!started) Amount = w.TemperatureAmbient < Melting ? 1 : 0;
+        else Amount = Math.Clamp(Amount + minutes * PerMinute(w.TemperatureAmbient, w.RainIntensity), 0, 1);
+    }
+
+    private static float PerMinute(float air, float falling)
+    {
+        if (air >= Melting) return -0.02f * (air - Melting) - 0.1f * falling;
+        return falling > 0 ? 0.03f + 0.35f * falling : 0;
+    }
+}
+
+[ApiController]
+public class SnowController(Snow snow) : ControllerBase
+{
+    [HttpGet("/snow")]
+    public string Get() => snow.Amount.ToString("0.000", CultureInfo.InvariantCulture);
+}
+
 // holds every value the server would otherwise recalculate each second
 public class Atmosphere : IWeatherImplementation
 {
     private readonly WeatherFxV1Implementation _sender;
     private readonly IWeatherTypeProvider _types;
+    private readonly Snow _snow;
     private readonly object _lock = new();
 
     private WeatherData? _held;
@@ -53,10 +92,11 @@ public class Atmosphere : IWeatherImplementation
     private long _began;
     private float _seconds;
 
-    public Atmosphere(EntryCarManager cars, CSPFeatureManager features, IWeatherTypeProvider types)
+    public Atmosphere(EntryCarManager cars, CSPFeatureManager features, IWeatherTypeProvider types, Snow snow)
     {
         _sender = new WeatherFxV1Implementation(cars, features);
         _types = types;
+        _snow = snow;
     }
 
     public void Hold(WeatherData now, Sky sky, Air air, float seconds)
@@ -81,6 +121,7 @@ public class Atmosphere : IWeatherImplementation
         {
             if (IsHeld(weather)) Apply(weather);
             else _held = null;
+            _snow.Update(weather);
         }
         _sender.SendWeather(weather, dateTime, client);
     }
