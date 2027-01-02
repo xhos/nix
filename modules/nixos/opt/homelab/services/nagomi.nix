@@ -23,7 +23,7 @@ in {
       gateway.secretsFile = config.sops.secrets."env/nagomi/gateway".path;
       gateway.url = "https://api.nagomi.${config.homelab.config.domain}";
       gateway.trustedOrigins = ["https://nagomi.${config.homelab.config.domain}"];
-      gateway.cookieDomain = ".${config.homelab.config.domain}";
+      gateway.cookieDomain = ".nagomi.${config.homelab.config.domain}";
       emailParser.domain = "mail.nagomi.${config.homelab.config.domain}";
       # arashi DNATs :25 here over tailscale, so loopback is not enough
       emailParser.smtpAddress = "0.0.0.0";
