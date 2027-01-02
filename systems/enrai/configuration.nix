@@ -1,6 +1,6 @@
 {inputs, ...}: {
   hosts.enrai = {
-    features = with inputs.self.modules.nixos; [tailnet garage niks3 kodama];
+    features = with inputs.self.modules.nixos; [tailnet garage niks3 kodama assetto-garage];
 
     nixos = {
       inputs,
@@ -79,29 +79,46 @@
           maxPlayers = 8;
           downloadSpeedLimit = 0;
 
-          playerCars = lib.genAttrs [
-            # what people actually drove
-            "bati_fd3s_rx7"
-            "art_mazda_fd3s_rx7_black_eagle"
-            "sl_toyota_supra_mkiv_ridox"
-            "ddm_nissan_silvia_s15"
-            "wm_nissan_s15"
-            "wm_nissan_fairlady_z_s30"
-            "art_nissan_gtr_bcnr33_600r"
-            "ks_nissan_gtr_boss_MAIN"
-            # added 2026-09-28
-            "dodge_viper17"
-            "Arf_GR_86"
-            "axis_s15_garagemak"
-            "TRR_GT3_porsche_992_gt3_r"
-            "acme_toyota_yaris_rally1_22_gravel"
-          ] (_: 1);
+          # until the garage writes its picks
+          playerCars.nohesi_porsche_gt3rs = 8;
 
-          # ks_nissan_gtr_boss_MAIN, Arf_GR_86 and acme_toyota_yaris_rally1_22_gravel
-          # ship unpacked data/ instead of data.acd, so the server can't checksum
-          # their physics; all other cars are still checked
           extraCfg.IgnoreConfigurationErrors.MissingCarChecksums = true;
+          # not default_admins, those could also join in traffic cars
+          extraCfg.UserGroups = {
+            default_blacklist = "blacklist.txt";
+            default_whitelist = "admins.txt";
+            default_admins = "full_admins.txt";
+          };
+          extraCfg.UserGroupCommandPermissions = [
+            {
+              UserGroup = "default_whitelist";
+              Commands = [
+                "ballast"
+                "ban"
+                "cspweather"
+                "distance"
+                "forcelights"
+                "kick"
+                "next_session"
+                "noclip"
+                "pit"
+                "restart_session"
+                "restrict"
+                "say"
+                "set"
+                "setcspweather"
+                "setgrip"
+                "setrain"
+                "settime"
+                "setweather"
+                "whitelist"
+                "whois"
+              ];
+            }
+          ];
           extraCfg.AiParams = {
+            MaxSpeedKph = 100;
+            MaxSpeedVariationPercent = 0.3;
             MinAiSafetyDistanceMeters = 15;
             MaxAiSafetyDistanceMeters = 30;
             # Override the wider default spacing on one- and two-lane roads too.
@@ -116,9 +133,25 @@
               };
             };
           };
+          extraCfg.EnablePlugins = ["FastTravelPlugin" "AtmospherePlugin"];
+          serverCfg.WEATHER_0 = {
+            GRAPHICS = "3_clear_type=15"; # clear: falling snow glows at night
+            BASE_TEMPERATURE_AMBIENT = 0;
+            BASE_TEMPERATURE_ROAD = 0;
+            VARIATION_AMBIENT = 0;
+            VARIATION_ROAD = 0;
+          };
+          cspExtraOptions.SCRIPT_1.SCRIPT = "'http://{ServerIP}:{ServerHTTPPort}/static/FastTravelPlugin/snow.lua'";
+          cspExtraOptions.SCRIPT_2.SCRIPT = "'http://{ServerIP}:{ServerHTTPPort}/static/FastTravelPlugin/overtake.lua'";
+          cspExtraOptions.EXTRA_TWEAKS.CUSTOM_MOTION = "1, RESET";
+          cspExtraOptions.CUSTOM_PHYSICS = {
+            REAL_MASS = 1;
+            NEW_MOTION_PREDICTION = 1;
+          };
           # Freeroam: suppress false wrong-way penalties and control lockouts.
           serverCfg.SERVER.PENALTIES = false;
           cspExtraOptions.EXTRA_RULES = {
+            SLIPSTREAM_MULT = 1.5;
             ALLOW_WRONG_WAY = true;
             ENFORCE_BACK_TO_PITS_PENALTY = false;
             LIMIT_LOCK_CONTROLS_TIME = 0;

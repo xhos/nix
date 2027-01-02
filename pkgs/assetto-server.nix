@@ -14,17 +14,29 @@ pkgs.stdenv.mkDerivation rec {
 
   patches = [./assetto-fasttravel-map.patch];
 
-  nativeBuildInputs = with pkgs; [autoPatchelfHook makeWrapper];
+  nativeBuildInputs = with pkgs; [autoPatchelfHook makeWrapper python3 dotnet-sdk_10];
   buildInputs = with pkgs; [stdenv.cc.cc.lib zlib];
 
   # stripping or rewriting the ELF breaks the appended .NET bundle
   dontStrip = true;
   dontPatchELF = true;
 
+  # plugins compile against the assemblies inside the release itself
+  buildPhase = ''
+    runHook preBuild
+    export HOME=$TMPDIR DOTNET_CLI_TELEMETRY_OPTOUT=1
+    python3 ${./assetto-unbundle.py} AssettoServer $TMPDIR/ref
+    dotnet ${pkgs.dotnet-sdk_10}/share/dotnet/sdk/*/Roslyn/bincore/csc.dll -noconfig -nostdlib+ -nologo \
+      -target:library -langversion:latest -nullable:enable -optimize+ -deterministic+ -debug- -nowarn:CS1701 \
+      -out:AtmospherePlugin.dll $(printf -- '-r:%s ' $TMPDIR/ref/*.dll) ${./assetto-atmosphere.cs}
+    runHook postBuild
+  '';
+
   installPhase = ''
     runHook preInstall
     mkdir -p $out/lib/assetto-server $out/bin
     cp -r AssettoServer *.so steam_appid.txt plugins wwwroot utils $out/lib/assetto-server/
+    install -Dt $out/lib/assetto-server/plugins/AtmospherePlugin AtmospherePlugin.dll
     cp ${./assetto-snow.lua} $out/lib/assetto-server/plugins/FastTravelPlugin/wwwroot/snow.lua
     cp ${./assetto-overtake.lua} $out/lib/assetto-server/plugins/FastTravelPlugin/wwwroot/overtake.lua
     # clicking a player on the map lands 8m behind them, not on top of them
