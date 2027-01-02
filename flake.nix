@@ -122,6 +122,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    nagomi-mcp = {
+      url = "github:xhos/nagomi-mcp";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     wled-album-sync = {
       url = "github:xhos/wled-album-sync";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -131,6 +136,9 @@
       url = "git+ssh://git@enrai.ts.xhos.dev:2222/xhos/kodama?ref=main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # its own nixpkgs, it needs a go without known holes
+    assetto-garage.url = "git+ssh://git@enrai.ts.xhos.dev:2222/xhos/assetto-garage?ref=main";
 
     aard = {
       url = "git+ssh://git@enrai.ts.xhos.dev:2222/xhos/aard?ref=main";

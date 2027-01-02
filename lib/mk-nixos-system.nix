@@ -25,7 +25,7 @@
 
   # pinning forces a fetch, so host-specific private inputs are pinned
   # by their feature module (features/kodama.nix) rather than everywhere
-  unpinned = ["kodama"];
+  unpinned = ["kodama" "assetto-garage"];
   collectFlakeInputs = input:
     [input] ++ builtins.concatMap collectFlakeInputs (builtins.attrValues (removeAttrs (input.inputs or {}) unpinned));
 in
